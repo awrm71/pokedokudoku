@@ -306,6 +306,11 @@ html {
   /* The row rule is pinned on the left, so cells only need the column rule. */
   .m-grid .cell .q-row,
   .m-grid .cell .q-sep { display: none; }
+  /* Narrow full-grid cells: small enough that LEGENDARY or DRAGON fits whole. */
+  .m-grid .board-grid > .rule-head:not(.corner) .rule-badge.text { font-size: 0.44rem; letter-spacing: 0; overflow-wrap: normal; word-break: normal; padding-inline: 0.2rem; }
+  .m-grid .board-grid > .rule-head:not(.corner) .type-badge-custom { flex-direction: column; gap: 2px; letter-spacing: 0; padding: 0.25rem 0.2rem; }
+  .m-grid .rev-cell .rev-cell-name { font-size: 0.44rem; letter-spacing: 0; }
+  .m-grid .cell .q-col { font-size: 0.44rem !important; letter-spacing: 0 !important; overflow-wrap: normal; word-break: normal; }
 
 
   /* ── Info panel extras (Reverse) ─────────────────────────────────────────── */
@@ -364,13 +369,26 @@ html {
   .m-fit .rule-head.corner { position: static; box-shadow: none; }
   .m-fit :is(.rule-head, .row-head) { min-height: 2.8rem; padding: 0.2rem; font-size: 0.5rem; }
   .m-fit :is(.rule-head, .row-head) .rule-badge.text { font-size: 0.5rem; line-height: 1.25; }
+  /* Five columns on a phone: keep headers horizontal (sideways text was hard
+     to read), smaller type, words wrap on spaces, type badges stack icon over name. */
   .m-dense .board-grid > .rule-head:not(.corner) {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);   /* read bottom-to-top, like spreadsheet headers */
-    min-height: 5.6rem;
-    padding: 0.3rem 0.1rem;
+    min-height: 3.4rem;
+    padding: 0.2rem 0.1rem;
   }
-  .m-dense .board-grid > .rule-head:not(.corner) .rule-badge.text { padding: 0.3rem 0.15rem; }
+  .m-dense .board-grid > .rule-head:not(.corner) .rule-badge.text {
+    font-size: 0.42rem;
+    letter-spacing: 0;
+    padding: 0.25rem 0.15rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .m-fit .board-grid > .rule-head:not(.corner) .type-badge-custom {
+    flex-direction: column;
+    font-size: 0.42rem;
+    padding: 0.25rem 0.2rem;
+    gap: 2px;
+    letter-spacing: 0;
+  }
   .m-fit .board-grid > .cell {
     height: auto;
     min-height: 0;
@@ -406,8 +424,11 @@ html {
   }
   :where(.board-wrap, #revBoardWrap) :is(.row-head, .rule-head) .type-badge-custom .tbn {
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip;
   }
+  /* Row headers are wide enough for "PSYCHIC" once the spacing is tightened. */
+  .m-fit .row-head .type-badge-custom { letter-spacing: 0; padding: 0.22rem 0.3rem; font-size: 0.46rem; }
+  .m-fit .row-head .rule-badge.text { font-size: 0.44rem; letter-spacing: 0; overflow-wrap: normal; word-break: normal; }
 
   .board-scroll-hint.m-hide { display: none !important; }
 

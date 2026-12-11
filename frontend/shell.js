@@ -125,7 +125,7 @@
 
   // ── Badge fitting ─────────────────────────────────────────────────────────
   const BADGES = ":is(.row-head, .rule-head, .m-chip, .m-rule) :is(.rule-badge.text, .type-badge-custom)";
-  const MIN_PX = 7;
+  const MIN_PX = 6;
 
   function fit(badge) {
     if (!badge.offsetParent) return;                  // hidden (other line / other mode)
@@ -149,7 +149,9 @@
       badge.querySelectorAll(".tbn, .tbi").forEach((s) => { s.style.fontSize = "inherit"; });
       guard += 1;
     }
-    if (tooBig()) badge.classList.add("fit-break");   // last resort: allow a mid-word break
+    // Last resort, only when a single word is still wider than the box: allow a
+    // mid-word break. A badge that is merely too tall keeps whole words.
+    if (badge.scrollWidth > badge.clientWidth + 1) badge.classList.add("fit-break");
     badge.dataset.fit = key;
   }
 
