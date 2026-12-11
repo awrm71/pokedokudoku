@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://route81.app/</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://route81.app/how-to-play.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://route81.app/about.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://route81.app/privacy.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://route81.app/terms.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://route81.app/cube.html</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://route81.app/how-to-play.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/cube-guide.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/categories.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/hardest-squares.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/updates.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://route81.app/about.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/privacy.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://route81.app/terms.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq></url>
 </urlset>
