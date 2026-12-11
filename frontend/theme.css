@@ -219,6 +219,17 @@ nav.mode-tabs .mode-tab::after { height: 3px !important; border-radius: 0 !impor
   background: var(--card-hover) !important;
   box-shadow: 0 6px 0 var(--edge) !important;
 }
+/* Touch screens have no hover: a tapped square kept the hover look (raised,
+   gold border) after the finger lifted. Only the square being edited stays lit. */
+@media (hover: none) {
+  .cell:hover, .cell:focus, .cell:focus-within {
+    transform: none !important;
+    border-color: var(--line) !important;
+    background: var(--card) !important;
+    box-shadow: none !important;
+  }
+  .cell.active { transform: none !important; box-shadow: none !important; }
+}
 .cell.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)) !important; background: color-mix(in srgb, var(--ok) 7%, var(--card)) !important; }
 .cell.err { border-color: color-mix(in srgb, var(--err) 60%, var(--line)) !important; background: color-mix(in srgb, var(--err) 7%, var(--card)) !important; }
 .cell.hint-cell { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)) !important; background: color-mix(in srgb, var(--accent-2) 6%, var(--card)) !important; }
