@@ -444,7 +444,12 @@ dialog.cm::backdrop { background: rgba(8, 7, 12, 0.72); }
   .rk-lab .rc .rc-tile { width: auto; height: 1.6em; }
   .rk-lab .rc .rc-kind { display: none; }
   .rk-lab .rc .rc-text { padding: 0.3em 0.3em 0.35em; text-align: center; }
-  .rk-lab .rc .rc-name { overflow-wrap: anywhere; }
+  .rk-lab .rc .rc-name { overflow-wrap: normal; letter-spacing: 0; }
+  .rk-lab.col .rc { font-size: 0.5rem; }
+  .rk-lab.col .rc .rc-text { padding-left: 0.15em; padding-right: 0.15em; }
+}
+@media (max-width: 380px) {
+  .rk-lab.col .rc { font-size: 0.46rem; }
   .cc-chip { margin-left: 0; width: 100%; }
   .cg-slice { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .fl-list { grid-template-columns: 1fr 1fr; }
