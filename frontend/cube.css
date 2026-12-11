@@ -461,7 +461,10 @@ dialog.cm::backdrop { background: rgba(8, 7, 12, 0.72); }
 .st:hover, .st:active { transform: none; background: color-mix(in srgb, var(--fc-lit) 46%, #17161d); }
 .st.filled:hover, .st.filled:active { background: color-mix(in srgb, var(--fc-lit) 26%, #131218); }
 .rk-face.dim .st:hover { background: #24232c; }
-.rk-lab:hover, .rk-lab:active { background: none; transform: none; }
+/* Keep the labels' positioning transform on hover/press (styles.css gives buttons a press-down). */
+.rk-lab:hover, .rk-lab:active { background: none; }
+.rk-lab.col, .rk-lab.col:hover, .rk-lab.col:active { transform: translate(-50%, 0); }
+.rk-lab.row, .rk-lab.row:hover, .rk-lab.row:active { transform: translate(-100%, -50%); }
 .fl-item:hover, .fl-item:active { background: var(--bg-2); transform: none; }
 .fl-item:hover { background: var(--card-hover); }
 .rk-turn:hover, .cv-turn:hover { background: var(--card-hover); }
