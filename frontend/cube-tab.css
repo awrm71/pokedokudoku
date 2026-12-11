@@ -9,7 +9,8 @@
 }
 nav.mode-tabs:has(> .mode-tab:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 nav.mode-tabs .mode-tab[data-mode="cube"] { --tab: var(--mode-cube); text-decoration: none; }
-.mode-tab[data-mode="cube"] .mt-icon { background-image: var(--px-cube) !important; }
+.mode-tab[data-mode="cube"] .mt-icon, .howto-mode[data-m="cube"] .mt-icon { background-image: var(--px-cube) !important; }
+.howto-mode[data-m="cube"] { --tab: var(--mode-cube); }
 @media (max-width: 767px) {
   nav.mode-tabs:has(> .mode-tab:nth-child(4)) { gap: 0.3rem; }
 }
