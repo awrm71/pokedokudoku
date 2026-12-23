@@ -303,6 +303,14 @@ html {
   :where(.board-wrap, #revBoardWrap) .row-head .rule-badge.text,
   :where(.board-wrap, #revBoardWrap) .rule-head.corner .rule-badge.text { font-size: 0.5rem; }
 
+  /* theme.css switches header shadows off with !important, which also removed
+     the mask above, so scrolled cells showed to the left of the pinned rules.
+     Put the mask back for the full grid, in the board's own background. */
+  .m-grid .row-head,
+  .m-grid .rule-head.corner {
+    box-shadow: 0 0 0 2px var(--bg-2), -0.5rem 0 0 2px var(--bg-2) !important;
+  }
+
   /* The row rule is pinned on the left, so cells only need the column rule. */
   .m-grid .cell .q-row,
   .m-grid .cell .q-sep { display: none; }
