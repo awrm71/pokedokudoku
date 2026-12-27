@@ -253,7 +253,9 @@ def attach(app, ctx: _Ctx) -> None:
         """Rules that count toward the Category Index: every rule with a visible
         label (same filter the Draft catalog uses — suppressed labels like the
         empty 'Not Legendary' are excluded)."""
-        return {rid for rid, rule in ctx.rules.items() if ctx.compact_rule_label(rule.label)}
+        return {rid for rid, rule in ctx.rules.items()
+                if rid != "evo_premature"          # identical to "baby"; listed twice otherwise
+                and ctx.compact_rule_label(rule.label)}
 
     def _resolve_pool(payload: ReverseBoardRequest) -> Optional[Set[str]]:
         if not payload.allowed_rule_ids:

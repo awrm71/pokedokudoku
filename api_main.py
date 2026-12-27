@@ -491,6 +491,8 @@ def get_rules_catalog():
     groups: dict[str, List[CatalogEntry]] = {g: [] for g in _CATALOG_GROUP_ORDER}
     for rid, rule in rules.items():
         label = compact_rule_label(rule.label)
+        if rid == "evo_premature":
+            continue  # same Pokémon and label as "baby", so it showed up twice (cube_engine skips it too)
         if not label:
             continue  # e.g. "Not Legendary" maps to "" and is intentionally suppressed elsewhere; keep it out of the picker too
         groups[_catalog_group_for(rid)].append(CatalogEntry(rule_id=rid, label=label))

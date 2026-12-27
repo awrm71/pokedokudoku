@@ -196,7 +196,7 @@ nav.mode-tabs .mode-tab::after { height: 3px !important; border-radius: 0 !impor
 .pip-life, .rev-life, .rg-life, .modal-heart { background-image: var(--px-heart) !important; }
 .pip-life.spent, .rev-life.spent, .rg-life.spent, .modal-heart.spent { background-image: var(--px-heart-empty) !important; }
 .pip-hint, .modal-pip-hint, #revHud .rev-hint { background-image: var(--px-star) !important; background-size: 22px 22px !important; width: 22px !important; height: 22px !important; cursor: pointer; }
-@media (pointer: coarse) { .pip-hint, #revHud .rev-hint { width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; } }
+@media (pointer: coarse) { .pip-hint, #revHud .rev-hint { width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; } .modal-pip-hint { width: 36px !important; background-repeat: no-repeat !important; background-position: center !important; } }
 .pip-hint.spent, .pip-hint:disabled, .modal-pip-hint.spent, .modal-pip-hint:disabled,
 #revHud .rev-hint.spent, #revHud .rev-hint:disabled { background-image: var(--px-star-empty) !important; cursor: default; }
 .pip-hint:hover:not(:disabled), .modal-pip-hint:hover:not(:disabled), #revHud .rev-hint:hover:not(:disabled) { transform: translateY(-2px) !important; }

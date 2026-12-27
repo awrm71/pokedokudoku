@@ -600,6 +600,8 @@ body.draft-building .ctx-panel[data-ctx="draft"] { display: none !important; }
   .db-panel { padding: 0.65rem; }
   .db-chips { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); max-height: 19rem; }
   .db-chips-types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* ELECTRIC and FIGHTING broke across two lines in these narrow chips. */
+  .db-chips-types .db-chip-type { padding-inline: 0.25rem; gap: 0.2rem; font-size: 0.52rem; letter-spacing: 0; white-space: nowrap; }
   .db-search input { font-size: 16px; }      /* stops iOS zooming into the field */
 
   .db-deal {

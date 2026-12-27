@@ -192,6 +192,9 @@
     if (!dlg) return;
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");
+    // The browser focuses "Let's play" at the bottom, which scrolled phones past
+    // the title and the first rule. Start at the top.
+    dlg.scrollTop = 0;
   }
   function closeHowTo() {
     if (!dlg) return;
