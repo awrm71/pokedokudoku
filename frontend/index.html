@@ -615,6 +615,7 @@
     <link rel="stylesheet" href="./pokedex.css" />
     <link rel="stylesheet" href="./shiny.css" />
     <link rel="stylesheet" href="./stats.css" />
+    <link rel="stylesheet" href="./share.css" />
     <link rel="stylesheet" href="./account.css" />
     <link rel="stylesheet" href="./ads.css" />
     <link rel="stylesheet" href="./theme.css" />
@@ -772,6 +773,12 @@
           Every square filled.
         </span>
         <button type="button" id="newAfterWinBtn" class="ghost" style="flex-shrink:0;font-size:0.78rem">New board</button>
+      </div>
+
+      <!-- Daily only: share a spoiler-free result grid once the board ends (share.js) -->
+      <div class="share-row" id="shareRow" hidden>
+        <button type="button" id="shareBtn" class="ghost">Share</button>
+        <span class="share-msg" id="shareMsg" role="status" aria-live="polite"></span>
       </div>
 
       <div id="boardWrap" class="board-wrap" role="region" aria-label="Route 81 board"></div>
@@ -1100,6 +1107,7 @@
     <script src="./app.js"></script>
     <script src="./shiny.js"></script>
     <script src="./stats.js"></script>
+    <script src="./share.js"></script>
     <script src="./draft.js"></script>
     <script src="./pokedex.js"></script>
     <script src="./Reverse.js"></script>

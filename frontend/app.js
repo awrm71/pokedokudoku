@@ -661,6 +661,7 @@ function triggerGameOver() {
   document.querySelectorAll(".pip-hint").forEach((pip) => { pip.disabled = true; });
   setMessage("Out of lives. Board locked.", "var(--err)");
   window.PDD_STATS?.boardEnded();
+  window.PDD_SHARE?.sync();
 }
 
 function triggerWin(correct, total) {
@@ -669,6 +670,7 @@ function triggerWin(correct, total) {
   if (banner) banner.classList.add("visible");
   setMessage(`Board complete: ${correct}/${total} correct.`, "var(--ok)");
   window.PDD_STATS?.boardEnded();
+  window.PDD_SHARE?.sync();
 }
 
 async function useHint() {
