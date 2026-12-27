@@ -369,3 +369,13 @@ dialog.howto::backdrop { background: rgba(8, 8, 11, 0.82) !important; }
 /* Support link on the win banner (SUPPORT_URL) */
 .support-line { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: var(--ink-soft); }
 .support-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Phones drew the 9-dot type icons in board headers at 6.7-7.4px, which bent their
+   shape. Exactly 9px is crisp; the margins give the extra back, so cards keep their size. */
+@media (max-width: 767px) {
+  :is(.row-head, .rule-head) .type-badge-custom .px-ti.tbi {
+    width: 9px;
+    height: 9px;
+    margin: calc((1em - 9px) / 2);
+  }
+}
