@@ -1,0 +1,74 @@
+/* type-cards.css — type headers drawn as coloured cards with a moving picture.
+   Load last. Art: type-cards.png (scripts/gen_type_cards.py), 20x20 dots a frame,
+   so --ts should be a multiple of 10 to stay crisp on phone screens.
+   The card fills its header square; the squares and the grid keep their size. */
+.px-ti-normal { --tr: 0; }
+.px-ti-fire { --tr: 1; }
+.px-ti-water { --tr: 2; }
+.px-ti-electric { --tr: 3; }
+.px-ti-grass { --tr: 4; }
+.px-ti-ice { --tr: 5; }
+.px-ti-fighting { --tr: 6; }
+.px-ti-poison { --tr: 7; }
+.px-ti-ground { --tr: 8; }
+.px-ti-flying { --tr: 9; }
+.px-ti-psychic { --tr: 10; }
+.px-ti-bug { --tr: 11; }
+.px-ti-rock { --tr: 12; }
+.px-ti-ghost { --tr: 13; }
+.px-ti-dragon { --tr: 14; }
+.px-ti-dark { --tr: 15; }
+.px-ti-steel { --tr: 16; }
+.px-ti-fairy { --tr: 17; }
+
+:is(:is(.row-head, .rule-head, .m-chip, .m-rule) .type-badge-custom .px-ti.tbi, .rc-tile .px-ti) {
+  --u: calc(var(--ts, 30px) / 20);
+  flex: none;
+  width: var(--ts, 30px);
+  height: var(--ts, 30px);
+  min-width: 0;
+  margin: 0;
+  background: url("./type-cards.png") calc(var(--u) * -1) calc(var(--u) * (-1 - 22 * var(--tr))) / calc(var(--u) * 528) calc(var(--u) * 396) no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(:is(.row-head, .rule-head, .m-chip, .m-rule) .type-badge-custom .px-ti.tbi, .rc-tile .px-ti) { animation: type-card 1.6s steps(24) infinite; }
+  @keyframes type-card { to { background-position-x: calc(var(--u) * -529); } }
+}
+
+/* Board headers: the card is the whole square. */
+:is(.row-head, .rule-head):has(> .type-badge-custom) { padding: 0 !important; }
+:is(#boardWrap, #revBoardWrap) :is(.row-head, .rule-head) > .type-badge-custom {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 2px 2px;
+  border-radius: 4px;
+}
+.row-head > .type-badge-custom { --ts: 60px; }
+.rule-head > .type-badge-custom { --ts: 30px; }
+.rule-head > .type-badge-custom .px-ti.tbi { margin: 0 0 -4px !important; }   /* keeps the header row its old height */
+
+@media (max-width: 767px) {
+  .row-head > .type-badge-custom { --ts: 50px; }
+  .m-fit .row-head > .type-badge-custom { --ts: 30px; }
+  /* One line at a time: the card spans the top of each tile. */
+  .m-focus .m-chip .type-badge-custom { width: 100%; height: 34px; justify-content: safe center; gap: 1px; padding: 0 2px 2px 0; letter-spacing: 0; }
+  .m-focus .m-chip .type-badge-custom .tbn { font-size: 0.62rem; letter-spacing: 0; }
+  .m-rule .type-badge-custom { --ts: 40px; gap: 8px; padding: 0 12px 2px 8px; }
+}
+@media (max-width: 349px) {
+  .m-focus .m-chip .type-badge-custom { --ts: 20px; }
+  .m-focus .m-chip .type-badge-custom .tbn { font-size: 0.48rem; }
+  .m-dense .rule-head > .type-badge-custom .tbn { font-size: 0.32rem; }
+}
+
+/* The Cube's row, column and face labels. */
+.rc-tile .px-ti { --ts: 20px; }
+.rc-tile:has(.px-ti) { min-width: 22px; }
+.rb-big .rc-tile .px-ti { --ts: 30px; }
+.rk-lab .rc .rc-tile:has(.px-ti) { height: 22px !important; }
