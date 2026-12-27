@@ -50,6 +50,7 @@
     // "Seed: 2026-10-10 | Board: 9x9"
     const seed = ((/Seed:\s*([^|]+)/i.exec(t) || [])[1] || "").trim();
     const sz = size(t);
+    if (ctx === "calendar") return `Past board · ${prettyDate(seed)}`;
     if (ctx === "draft" || /^draft/i.test(seed)) return `Draft · ${sz}`;
     const d = prettyDate(seed);
     const label = d ? `Daily · ${d}` : "Shuffled board";

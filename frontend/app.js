@@ -1083,6 +1083,9 @@ function applyLoadedBoard(board, runtimeMode, message, tone = "var(--ok)") {
   setMessage(message, tone);
   updateHUD();
 }
+// The unwrapped version, for boards outside draft.js's Daily/Draft slots
+// (calendar.js plays past boards through it).
+window.PDD_APPLY_BOARD = applyLoadedBoard;
 
 async function loadBoard(seed = "") {
   // A new Shuffle board (seed given) is a natural break; the daily load isn't.
