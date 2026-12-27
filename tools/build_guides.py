@@ -67,7 +67,7 @@ def build_categories():
         "categories.html")]
     body.append(f"""      <h1>Every category, with numbers</h1>
       <p class="lede">Route 81 has {len(RIDS)} categories. This page counts how many of the {TOTAL:,} playable Pokémon and forms fit each one, straight from the data the boards are built from. Small numbers are the categories to plan around.</p>
-      <p class="muted">Counts include Mega, Gigantamax and regional forms, since each one is its own answer. Last rebuilt {TODAY:%B %-d, %Y}.</p>
+      <p class="muted">Counts include Mega, Gigantamax and regional forms, since each one is its own answer. Last rebuilt {TODAY:%B} {TODAY.day}, {TODAY.year}.</p>
 """)
     jump = " · ".join(f'<a href="#{n.lower()}">{n}</a>' for n, _ in FAMILIES)
     body.append(f'      <p class="jump">Jump to: {jump}</p>\n')
@@ -126,7 +126,7 @@ def build_hardest():
         "hardest-squares.html")]
     body.append(f"""      <h1>The hardest squares</h1>
       <p class="lede">Some row and column pairs leave almost no room. These are every pairing of the main categories (types, regions, evolution and special groups) that only one or two Pokémon can fill. If one shows up on your board, fill it first, before something else uses the answer.</p>
-      <p class="muted">Moves and abilities are left out here because the lists would run to hundreds of rows. Last rebuilt {TODAY:%B %-d, %Y}.</p>
+      <p class="muted">Moves and abilities are left out here because the lists would run to hundreds of rows. Last rebuilt {TODAY:%B} {TODAY.day}, {TODAY.year}.</p>
 
       <h2>Only one answer ({len(ones)})</h2>
       <table class="stats"><thead><tr><th>Row</th><th>Column</th><th>The only answer</th></tr></thead><tbody>

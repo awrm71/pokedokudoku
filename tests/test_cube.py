@@ -170,7 +170,7 @@ def test_reverse_daily_flow(client):
     cid = "test-rev-1"
     r = client.get("/cube/reverse/daily", headers=H(cid)).json()
     assert r["is_daily"] and len(r["cells"]) == 54
-    assert "rule" not in str(r["cells"])
+    assert all("rule" not in k for c in r["cells"] for k in [*c, *c["mon"]])     # fields, not names: "Ceruledge" is fine
     h = client.post("/cube/reverse/hint", json={"board_id": r["board_id"], "line": 7}, headers=H(cid)).json()
     assert h["ok"] and h["run"]["hints_left"] == 1
     again = client.get("/cube/reverse/daily", headers=H(cid)).json()
