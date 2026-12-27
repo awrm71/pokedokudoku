@@ -5,7 +5,10 @@
 body.ch-on #winBanner,
 body.ch-on #gameOverBanner,
 body.ch-on #shareRow { display: none !important; }
-/* Before Start there is no board yet: no HUD, legend or scroll hint. */
+/* Before Start there is no board yet: no HUD, legend or scroll hint, and not
+   the empty board frame either (on phones it showed as a bordered strip under
+   the start card and the bad-link card). */
+body.ch-on:not(.ch-playing) #boardWrap,
 body.ch-on:not(.ch-playing) #gameHud,
 body.ch-on:not(.ch-playing) .legend,
 body.ch-on:not(.ch-playing) .board-scroll-hint { display: none !important; }
