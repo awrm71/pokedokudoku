@@ -119,6 +119,7 @@
 
   btn.addEventListener("click", share);
 
-  window.PDD_SHARE = { sync, buildText };
+  // copy() is reused by challenge.js for the challenge link.
+  window.PDD_SHARE = { sync, buildText, copy };
   sync();
 })();

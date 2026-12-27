@@ -18,6 +18,9 @@ X-Client-Id header; the link to share is https://route81.app/?c=CODE.
                                    picks, lives_left, hints_left, finished and
                                    the clock (started_at, server_now, elapsed).
                                    Calling it again returns the same run.
+  POST /challenge/{code}/finish    "End my turn": ends your run early, keeping
+                                   what you filled -> {squares, lives_left,
+                                   hints_left, finished, elapsed, ...}
   POST /validate                   the page's usual pick call, with seed "vs-CODE"
                                    -> {ok, reason, lives_left, finished}
   GET  /hint?seed=vs-CODE&...      the page's usual hint call
@@ -289,3 +292,14 @@ def attach(app, ctx: Ctx) -> None:
             **cs.status(run), **_clock_out(run),
             "picks": picks,
         }
+
+    @app.post("/challenge/{code}/finish")
+    def challenge_finish(code: str, x_client_id: Optional[str] = Header(default=None, alias="X-Client-Id")):
+        """"End my turn": a stuck player with lives left still gets a result."""
+        cid = _need_player(x_client_id)
+        ch = _challenge(code)
+        try:
+            run = cs.finish(ch["code"], cid)
+        except cs.ChallengeError as e:
+            _fail(e)
+        return {"code": ch["code"], "squares": len(run["picks"]), **cs.status(run), **_clock_out(run)}

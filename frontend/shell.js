@@ -45,6 +45,8 @@
       return ["Custom", D, sz !== "9×9" ? sz : ""].filter(Boolean).join(" · ");
     }
 
+    if (ctx === "challenge") return "Challenge";
+
     // "Seed: 2026-10-10 | Board: 9x9"
     const seed = ((/Seed:\s*([^|]+)/i.exec(t) || [])[1] || "").trim();
     const sz = size(t);
@@ -210,7 +212,11 @@
     try { localStorage.setItem(SEEN, "1"); } catch (_) { /* storage blocked */ }
   });
 
-  let seen = false;
-  try { seen = localStorage.getItem(SEEN) === "1"; } catch (_) { seen = true; }
-  if (!seen) setTimeout(openHowTo, 400);
+  function seenHowTo() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (_) { return true; }
+  }
+  // A challenge link (?c=CODE) shows the challenge first; challenge.js opens
+  // the welcome card later, when the player leaves for the Daily.
+  window.PDD_HOWTO = { maybeOpen() { if (!seenHowTo() && !dlg?.open) openHowTo(); } };
+  if (!seenHowTo() && !/[?&]c=/.test(location.search)) setTimeout(openHowTo, 400);
 })();

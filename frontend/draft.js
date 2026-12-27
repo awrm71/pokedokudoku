@@ -102,7 +102,7 @@
   // wrong mode. Daily just reloads the next time it's opened.
   const baseApply = window.applyLoadedBoard;
   window.applyLoadedBoard = function (board, ...rest) {
-    const target = board && board.__slot === "draft" ? "draft" : "daily";
+    const target = board && (board.__slot === "draft" || board.__slot === "challenge") ? board.__slot : "daily";
     if (target !== activeMode || building) return;
     slots[target] = null;
     return baseApply.call(this, board, ...rest);
@@ -121,6 +121,8 @@
     if (activeMode === "daily" || activeMode === "draft") stash(activeMode);
     if (activeMode === "draft") hideBuilder();
     if (activeMode === "reverse") window.PDD_REVERSE?.exit();
+    // A challenge isn't stashed: the server keeps it (challenge.js).
+    if (activeMode === "challenge") window.PDD_CHALLENGE?.exit();
 
     activeMode = mode;
     tabs.forEach((t) => t.classList.toggle("active", t.dataset.mode === mode));

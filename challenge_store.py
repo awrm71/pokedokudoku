@@ -146,6 +146,21 @@ def init_db() -> None:
                 );
                 """
             )
+            # Wrong picks already charged, so the same wrong Pokémon sent again
+            # for the same square (a retry after a lost reply) costs nothing.
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS challenge_misses (
+                    code         TEXT NOT NULL,
+                    client_id    TEXT NOT NULL,
+                    row_i        INTEGER NOT NULL,
+                    col_j        INTEGER NOT NULL,
+                    pokemon_key  TEXT NOT NULL,
+                    reason       TEXT NOT NULL,
+                    PRIMARY KEY (code, client_id, row_i, col_j, pokemon_key)
+                );
+                """
+            )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_challenges_creator ON challenges (creator, created_at);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_challenges_active ON challenges (last_active);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_challenge_runs_client ON challenge_runs (client_id);")
@@ -180,7 +195,7 @@ def _remove_idle(conn: sqlite3.Connection, now: float) -> None:
     old = [(r[0],) for r in conn.execute(
         "SELECT code FROM challenges WHERE last_active < ?", (now - IDLE_DAYS * 86400,))]
     if old:
-        for table in ("challenge_picks", "challenge_runs", "challenges"):
+        for table in ("challenge_picks", "challenge_misses", "challenge_runs", "challenges"):
             conn.executemany(f"DELETE FROM {table} WHERE code = ?", old)
 
 
@@ -321,6 +336,13 @@ def pick(code: str, client_id: str, row_i: int, col_j: int, pokemon_key: str,
         if have is not None:
             same = have["pokemon_key"] == pokemon_key and not have["hinted"]
             return {"ok": same, "reason": "ok" if same else "already_filled", **status(run)}
+        # The same wrong Pokémon for the same square again: same reply, no second life.
+        missed = conn.execute(
+            "SELECT reason FROM challenge_misses WHERE code = ? AND client_id = ? AND row_i = ? "
+            "AND col_j = ? AND pokemon_key = ?", (code, client_id, row_i, col_j, pokemon_key),
+        ).fetchone()
+        if missed:
+            return {"ok": False, "reason": missed[0], **status(run)}
         if run["finished_at"] is not None:
             return {"ok": False, "reason": "board_locked", **status(run)}
         used = {p["pokemon_key"] for p in run["picks"]}
@@ -335,9 +357,26 @@ def pick(code: str, client_id: str, row_i: int, col_j: int, pokemon_key: str,
                 "UPDATE challenge_runs SET misses = misses + 1, "
                 "finished_at = CASE WHEN misses + 1 >= ? THEN COALESCE(finished_at, ?) ELSE finished_at END "
                 "WHERE code = ? AND client_id = ?", (LIVES, now, code, client_id))
+            conn.execute(
+                "INSERT OR IGNORE INTO challenge_misses (code, client_id, row_i, col_j, pokemon_key, reason) "
+                "VALUES (?, ?, ?, ?, ?, ?)", (code, client_id, row_i, col_j, pokemon_key, reason))
             conn.execute("UPDATE challenges SET last_active = ? WHERE code = ?", (now, code))
         run = _load_run(conn, code, client_id)
         return {"ok": reason == "ok", "reason": reason, **status(run)}
+
+
+def finish(code: str, client_id: str) -> dict:
+    """End this player's run early ("End my turn"), keeping what they filled.
+    Ending an already ended run changes nothing. Returns the run."""
+    now = _clock()
+    with _tx() as conn:
+        run = _need_run(conn, code, client_id)
+        if run["finished_at"] is None:
+            conn.execute("UPDATE challenge_runs SET finished_at = ? WHERE code = ? AND client_id = ?",
+                         (now, code, client_id))
+            conn.execute("UPDATE challenges SET last_active = ? WHERE code = ?", (now, code))
+            run = _load_run(conn, code, client_id)
+        return run
 
 
 def hint(code: str, client_id: str, row_i: int, col_j: int,
@@ -421,12 +460,13 @@ def merge_client(from_client_id: str, to_client_id: str) -> int:
                                 (code, to_client_id)).fetchone()
             if mine is not None and mine[0] <= started:
                 continue                      # the account's run came first: keep it
-            for table in ("challenge_picks", "challenge_runs"):
+            for table in ("challenge_picks", "challenge_misses", "challenge_runs"):
                 conn.execute(f"DELETE FROM {table} WHERE code = ? AND client_id = ?", (code, to_client_id))
                 conn.execute(f"UPDATE {table} SET client_id = ? WHERE code = ? AND client_id = ?",
                              (to_client_id, code, from_client_id))
             moved += 1
         conn.execute("DELETE FROM challenge_picks WHERE client_id = ?", (from_client_id,))
+        conn.execute("DELETE FROM challenge_misses WHERE client_id = ?", (from_client_id,))
         conn.execute("DELETE FROM challenge_runs WHERE client_id = ?", (from_client_id,))
         conn.execute("UPDATE challenges SET creator = ? WHERE creator = ?", (to_client_id, from_client_id))
     return moved

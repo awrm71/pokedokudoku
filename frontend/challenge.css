@@ -1,0 +1,195 @@
+/* challenge.css — "Challenge a friend" (challenge.js). Same flat pixel look
+   and colors as theme.css; every tap target is at least 44 px. */
+
+/* The challenge shows its own result card, not the Daily's banners. */
+body.ch-on #winBanner,
+body.ch-on #gameOverBanner,
+body.ch-on #shareRow { display: none !important; }
+/* Before Start there is no board yet: no HUD, legend or scroll hint. */
+body.ch-on:not(.ch-playing) #gameHud,
+body.ch-on:not(.ch-playing) .legend,
+body.ch-on:not(.ch-playing) .board-scroll-hint { display: none !important; }
+
+.ch-clock {
+  font-family: "Silkscreen", "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--ink, #ece6dc);
+  background: var(--card, #1b1a21);
+  border: 1px solid var(--line-strong, #3a3745);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  min-width: 3.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ch-clock[hidden] { display: none; }
+
+.ch-view { margin: 0 0 0.7rem; }
+.ch-view[hidden] { display: none; }
+.ch-box {
+  background: var(--shell-panel, #18171e);
+  border: 1px solid var(--shell-line, #2c2a35);
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 3px 0 var(--edge, #0b0a0e);
+}
+.ch-kicker {
+  margin: 0 0 0.25rem;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-hi, #f05a4d);
+}
+.ch-title {
+  margin: 0 0 0.35rem;
+  font-family: "Pixelify Sans", "Silkscreen", monospace;
+  font-size: 1.35rem;
+  color: var(--ink, #ece6dc);
+}
+.ch-h3 {
+  margin: 0.9rem 0 0.45rem;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #a7a1ae);
+}
+.ch-rules, .ch-sub, .ch-empty, .ch-waiting, .ch-loading, .ch-msg {
+  margin: 0.3rem 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--ink-soft, #a7a1ae);
+}
+.ch-rules { color: var(--ink, #ece6dc); }
+.ch-waiting { color: var(--warn, #e9a23b); }
+.ch-error, .ch-warn {
+  margin: 0.3rem 0 0.6rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9rem;
+  color: var(--err, #ef5b4f);
+}
+.ch-note {
+  margin: 0.2rem 0 0.4rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--warn, #e9a23b);
+}
+.ch-note[hidden] { display: none; }
+
+/* Results side by side: two to a row on phones, more on desktop. */
+.ch-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+.ch-card {
+  position: relative;
+  background: var(--card, #1b1a21);
+  border: 1px solid var(--line, #2a2832);
+  border-radius: 8px;
+  padding: 0.6rem 0.65rem 0.55rem;
+  min-width: 0;
+}
+.ch-card.you { border-color: var(--line-strong, #3a3745); }
+.ch-card.lead { border-color: var(--ok, #4cc38a); }
+.ch-lead {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ok, #4cc38a);
+}
+.ch-name {
+  display: block;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.78rem;
+  color: var(--ink, #ece6dc);
+  overflow-wrap: anywhere;
+}
+.ch-name em { font-style: normal; color: var(--ink-soft, #a7a1ae); }
+.ch-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  margin: 0.45rem 0 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+}
+.ch-card dt { color: var(--ink-soft, #a7a1ae); }
+.ch-card dd { margin: 0; text-align: right; color: var(--ink, #ece6dc); font-variant-numeric: tabular-nums; }
+
+.ch-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+.ch-actions button, .ch-view button, .ch-sheet button { min-height: 44px; }
+.ch-actions button { flex: 1 1 auto; }
+.ch-actions button[hidden] { display: none; }
+.ch-primary {
+  font-family: "Silkscreen", monospace;
+  background: var(--accent, #e5483b);
+  color: #fff;
+  border: 1px solid var(--accent-lo, #9e2e25);
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  box-shadow: 0 3px 0 var(--edge, #0b0a0e);
+  cursor: pointer;
+}
+.ch-primary:hover:not(:disabled) { background: var(--accent-hi, #f05a4d); }
+.ch-primary:disabled { opacity: 0.6; cursor: progress; }
+.ctx-btn.ch-make[hidden], #chEndBtn[hidden] { display: none; }
+
+/* The link sheet: a small card, centred, above everything while open. */
+.ch-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.78);
+}
+.ch-sheet[hidden] { display: none; }
+.ch-sheet-card {
+  position: relative;
+  width: min(440px, 100%);
+  background: var(--shell-panel, #18171e);
+  border: 1px solid var(--line-strong, #3a3745);
+  border-radius: 12px;
+  padding: 1.1rem 1rem 0.9rem;
+  box-shadow: 0 4px 0 var(--edge, #0b0a0e);
+}
+.ch-x {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--ink-soft, #a7a1ae);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.ch-link {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0.4rem 0 0;
+  padding: 0.55rem 0.7rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9rem;
+  color: var(--ink, #ece6dc);
+  background: var(--card, #1b1a21);
+  border: 1px solid var(--line-strong, #3a3745);
+  border-radius: 8px;
+}
+.ch-msg { min-height: 1.2em; color: var(--ok, #4cc38a); text-align: center; }
+
+@media (max-width: 430px) {
+  .ch-box { padding: 0.8rem; }
+  .ch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ch-title { font-size: 1.2rem; }
+}

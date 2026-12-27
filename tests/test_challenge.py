@@ -96,9 +96,9 @@ def solve(b):
     return {c: k for k, c in owner.items()}
 
 
-def wrong_for(b, i, j):
+def wrong_for(b, i, j, nth=0):
     m = (RM[b["row_rule_ids"][i]] & RM[b["col_rule_ids"][j]]).fillna(False).to_numpy(dtype=bool)
-    return str(KEYS[np.flatnonzero(~m)[0]])
+    return str(KEYS[np.flatnonzero(~m)[nth]])
 
 
 # ── POST /challenge ──────────────────────────────────────────────────────────
@@ -212,8 +212,8 @@ def test_full_win(client, clock):
 def test_loss(client):
     code = make(client, "loss-maker", "97531")["code"]
     b = start(client, "loss-a", code)
-    bad = wrong_for(b, 0, 0)
-    lives = [pick(client, "loss-a", code, 0, 0, bad) for _ in range(3)]
+    # Three different wrong Pokémon (the same one again is free since step 2).
+    lives = [pick(client, "loss-a", code, 0, 0, wrong_for(b, 0, 0, n)) for n in range(3)]
     assert [r["lives_left"] for r in lives] == [2, 1, 0]
     assert [r["finished"] for r in lives] == [False, False, True]
     assert pick(client, "loss-a", code, 1, 1, solve(b)[(1, 1)])["reason"] == "board_locked"
@@ -313,14 +313,14 @@ def test_results_order_and_names(client, clock):
         clock[0] = t0
         cs.start(code, cid)
         clock[0] = t0 + secs
-        for _ in range(wrong_before):
-            cs.pick(code, cid, *cells[8], "bad", check, 9)
+        for w in range(wrong_before):
+            cs.pick(code, cid, *cells[8], f"bad-b{w}", check, 9)
         for h in range(hints):
             cs.hint(code, cid, *cells[h], lambda used, h=h: f"ok-h{h}", 9)
         for n, c in enumerate(cells[hints:fills]):
             cs.pick(code, cid, *c, f"ok-{n}", check, 9)
-        for _ in range(wrong_after):
-            cs.pick(code, cid, *cells[8], "bad", check, 9)
+        for w in range(wrong_after):
+            cs.pick(code, cid, *cells[8], f"bad-a{w}", check, 9)
 
     play("p1", 50, hints=1)               # full, 1 hint, 3 lives, fastest
     play("p2", 80, wrong_before=1)        # full, 0 hints, 2 lives
