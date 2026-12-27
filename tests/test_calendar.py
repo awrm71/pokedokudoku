@@ -185,3 +185,107 @@ def test_past_board_never_touches_pokedex_streak_or_daily(client, monkeypatch):
 
     assert client.get("/pokedex", headers=H(cid)).json() == before_dex
     assert client.get("/daily/state", headers=H(cid)).json() == before_daily
+
+
+# ── Step 3b: days already played as the Daily ────────────────────────────────
+
+def _past(client, cid=None):
+    r = client.get("/boards/past", headers=H(cid) if cid else {})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _wrong_keys(b, i, j, n=3):
+    m = (RM[b["row_rule_ids"][i]] & RM[b["col_rule_ids"][j]]).fillna(False).to_numpy(dtype=bool)
+    return [str(k) for k in KEYS[np.flatnonzero(~m)[:n]]]
+
+
+def _my_rows(cid):
+    with daily_store._lock:
+        conn = daily_store._connect()
+        try:
+            return (conn.execute("SELECT * FROM daily_runs WHERE client_id = ? ORDER BY day_seed", (cid,)).fetchall(),
+                    conn.execute("SELECT * FROM daily_picks WHERE client_id = ? ORDER BY day_seed, row_i, col_j",
+                                 (cid,)).fetchall())
+        finally:
+            conn.close()
+
+
+def test_finished_daily_shows_on_next_day(client, monkeypatch):
+    cid, other = "cal3b-finisher", "cal3b-stranger"
+    b = client.get("/board?n=3").json()
+    assert b["seed"] == TODAY.isoformat()
+    # Finish today's Daily the real way: lose all three lives.
+    for key in _wrong_keys(b, 0, 0):
+        r = validate(client, cid, b["seed"], 0, 0, key)
+        assert r.status_code == 200 and r.json()["ok"] is False
+    assert r.json()["lives_left"] == 0
+
+    before = (client.get("/pokedex", headers=H(cid)).json(), client.get("/daily/state", headers=H(cid)).json(),
+              _my_rows(cid))
+
+    # The server's day moves on by one: today's Daily is now a past board.
+    monkeypatch.setattr(calendar_api, "_today", lambda: TODAY + timedelta(days=1))
+    out = _past(client, cid)
+    assert out["last"] == TODAY.isoformat()
+    assert out["daily"].get(TODAY.isoformat()) == "finished"
+    assert calendar_api.is_past_day(TODAY.isoformat())       # still replayable
+
+    # A different visitor, and a visitor with no id, see nothing there.
+    assert TODAY.isoformat() not in _past(client, other)["daily"]
+    assert _past(client)["daily"] == {}
+
+    # Read only: the calendar wrote nothing to the Pokédex, streak or Daily.
+    assert (client.get("/pokedex", headers=H(cid)).json(), client.get("/daily/state", headers=H(cid)).json(),
+            _my_rows(cid)) == before
+
+
+def test_started_daily_shows_started(client, monkeypatch):
+    cid = "cal3b-starter"
+    b = client.get("/board?n=3").json()
+    (i, j), key = next(iter(solve(b).items()))
+    assert validate(client, cid, b["seed"], i, j, key).json()["ok"] is True
+    monkeypatch.setattr(calendar_api, "_today", lambda: TODAY + timedelta(days=1))
+    assert _past(client, cid)["daily"] == {TODAY.isoformat(): "started"}
+
+
+@pytest.mark.parametrize("last_day", [date(2026, 10, 31), date(2026, 12, 31)])
+def test_last_day_of_month_turns_into_next_month(client, monkeypatch, last_day):
+    assert last_day >= calendar_api.FIRST_BOARD
+    cid = f"cal3b-monthend-{last_day.isoformat()}"
+    seed = last_day.isoformat()
+    # That day's Daily, played on that day: started, then finished.
+    monkeypatch.setattr(calendar_api, "_today", lambda: last_day)
+    daily_store.add_miss(cid, seed)
+    assert _past(client, cid)["daily"] == {seed: "started"}
+    daily_store.finish(cid, seed)
+
+    nxt = last_day + timedelta(days=1)
+    assert nxt.day == 1 and nxt.month != last_day.month
+    monkeypatch.setattr(calendar_api, "_today", lambda: nxt)
+    out = _past(client, cid)
+    assert out["today"] == nxt.isoformat() and out["last"] == seed
+    assert out["daily"] == {seed: "finished"}
+    assert _past(client, "cal3b-monthend-other")["daily"] == {}
+
+
+def test_out_of_lives_daily_counts_as_finished_later():
+    # Out of lives with a revive still open is only a pause on the day itself;
+    # once the day is past the revive can't be used, so the day is finished.
+    cid, seed = "cal3b-paused", YESTERDAY.isoformat()
+    for _ in range(3):
+        daily_store.add_miss(cid, seed)
+    assert calendar_api.played_dailies(cid, TODAY) == {seed: "finished"}
+
+
+def test_signed_in_account_keeps_its_dailies():
+    # Signing in merges the guest's Daily runs into the account
+    # (auth_api._sign_in -> daily_store.merge_client); the auth middleware then
+    # sends the account id as X-Client-Id, so the calendar reads the account's.
+    guest, acct = "cal3b-guest", "acct_cal3b"
+    seed = YESTERDAY.isoformat()
+    daily_store.add_miss(guest, seed)
+    daily_store.finish(guest, seed)
+    daily_store.merge_client(guest, acct)
+    assert calendar_api.played_dailies(acct, TODAY) == {seed: "finished"}
+    assert calendar_api.played_dailies(guest, TODAY) == {}

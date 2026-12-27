@@ -6,6 +6,9 @@
      Earlier / later arrows; each day shows not played, started (•) or
      finished (✓). Today opens the Daily. Days before the first board and
      future days can't be picked (the server refuses them too).
+   • Days the player played as that day's Daily come from the server too
+     (step 3b). They get the same dot or tick plus a corner square, a replay
+     can only raise them from started to finished, and they can be replayed.
    • A past board plays like a Shuffle board through app.js: 3 lives, 3 hints,
      its date in the chip, one small line saying it doesn't count. The server
      never rolls a shiny for it and never writes the Pokédex, streak or Daily.
@@ -145,9 +148,9 @@
   }
 
   // ── Server calls (no player id needed) ────────────────────────────────────
-  async function getJson(path) {
+  async function getJson(path, headers) {
     let res;
-    try { res = await fetch(`${state.apiBase || ""}${path}`); } catch (_) {
+    try { res = await fetch(`${state.apiBase || ""}${path}`, headers ? { headers } : undefined); } catch (_) {
       throw Object.assign(new Error("Couldn't reach Route 81. Check your connection and try again."), { status: 0 });
     }
     let data = null;
@@ -160,9 +163,21 @@
   }
 
   // Asked fresh every time, so the calendar follows the server past midnight.
+  // The player id lets the server add the days this player played as the
+  // Daily (step 3b); with storage blocked there's no id, so none are known.
   async function getRange() {
-    K.range = await getJson("/boards/past");
+    let cid = "";
+    try { cid = window.getClientId?.() || ""; } catch (_) { /* storage blocked */ }
+    K.range = await getJson("/boards/past", cid ? { "X-Client-Id": cid } : undefined);
     return K.range;
+  }
+
+  // A day's status from both places: replays on this device and the player's
+  // own Daily. The higher one wins, so a replay can only raise a day.
+  const RANK = { none: 0, started: 1, finished: 2 };
+  function dayStatus(local, daily) {
+    const d = RANK[daily] ? daily : "none";
+    return RANK[local] >= RANK[d] ? local : d;
   }
 
   // ── Dates ─────────────────────────────────────────────────────────────────
@@ -321,6 +336,7 @@
     $("calNext").disabled = ymKey(K.month) >= maxKey;
 
     const saved = readAll();
+    const daily = (r.daily && typeof r.daily === "object") ? r.daily : {};
     const lead = (new Date(y, m, 1).getDay() + 6) % 7;     // Monday first
     const days = new Date(y, m + 1, 0).getDate();
     let html = WEEKDAYS.map((w) => `<span class="cal-wd" aria-hidden="true">${w}</span>`).join("");
@@ -329,13 +345,16 @@
       const day = iso(y, m, d);
       const isToday = day === r.today;
       const off = day > r.today || day < r.first;
-      const st = off || isToday ? "none" : statusOf(saved[day]);
+      const st = off || isToday ? "none" : dayStatus(statusOf(saved[day]), daily[day]);
+      // Played as that day's Daily: same dot or tick, plus a corner square.
+      const asDaily = !off && !isToday && !!RANK[daily[day]];
       const mark = isToday ? "TODAY" : st === "finished" ? "✓" : st === "started" ? "•" : "";
       const what = isToday ? "today's Daily" : off ? "not available"
-        : st === "finished" ? "finished" : st === "started" ? "started" : "not played";
-      html += `<button type="button" class="cal-day${isToday ? " today" : ""}${day === K.day ? " current" : ""}"
-        data-day="${day}" data-status="${isToday ? "today" : st}" ${off ? "disabled" : ""}
-        aria-label="${longDate(day)}, ${what}">${d}<span class="cal-mark" aria-hidden="true">${mark}</span></button>`;
+        : (st === "finished" ? "finished" : st === "started" ? "started" : "not played")
+          + (asDaily ? `, played as the Daily (${daily[day]})` : "");
+      html += `<button type="button" class="cal-day${isToday ? " today" : ""}${day === K.day ? " current" : ""}${asDaily ? " as-daily" : ""}"
+        data-day="${day}" data-status="${isToday ? "today" : st}"${asDaily ? ` data-daily="${daily[day]}"` : ""} ${off ? "disabled" : ""}
+        ${asDaily ? 'title="Played as the Daily" ' : ""}aria-label="${longDate(day)}, ${what}">${d}<span class="cal-mark" aria-hidden="true">${mark}</span></button>`;
     }
     grid.innerHTML = html;
   }
@@ -359,7 +378,10 @@
     if (!K.month || ymKey(K.month) > ymKey(ym(r.today)) || ymKey(K.month) < ymKey(ym(r.first))) {
       K.month = ym(K.day || r.last || r.today);
     }
-    say(r.last ? "Pick a day. Past boards don't count toward your Pokédex or streak." : "No past boards yet. Come back tomorrow.");
+    const playedDaily = Object.keys(r.daily || {}).some((d) => d < r.today && d >= r.first);
+    say(r.last ? "Pick a day. Past boards don't count toward your Pokédex or streak."
+      + (playedDaily ? " A corner square marks a day you played as the Daily." : "")
+      : "No past boards yet. Come back tomorrow.");
     render();
     $("calClose").focus();
   }
