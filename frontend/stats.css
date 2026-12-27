@@ -150,6 +150,15 @@ body.reverse-active .sb { display: none; }
   color: var(--ink-soft);
 }
 .sb-line b { font-weight: 600; color: var(--ink); }
+.sb-next {
+  margin: 0.25rem 0 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.sb-next[hidden] { display: none; }
+.sb-next b { font-weight: 600; color: #ffe27a; }
+.sb-next button { min-height: 44px; padding: 0 1rem; }
 .sb-tip {
   grid-column: 1 / -1;
   margin: 0;

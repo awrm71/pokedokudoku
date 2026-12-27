@@ -24,6 +24,7 @@
 
   if (typeof state === "undefined" || typeof boardWrap === "undefined") return;
 
+  const MIN_PLAYERS = 20;
   const VIEWS = [["mine", "Yours"], ["top", "Most picked"], ["rare", "Rarest"]];
   let bar = null;
   let pop = null;
@@ -128,6 +129,7 @@
       `<div class="sb-text">` +
         `<p class="sb-kicker">Today's answers</p>` +
         `<p class="sb-line"></p>` +
+        `<p class="sb-next" hidden></p>` +
       `</div>` +
       `<div class="sb-seg" role="tablist" aria-label="Show"></div>` +
       `<p class="sb-tip">Tap any square for its top 5.</p>`;
@@ -156,7 +158,8 @@
       s.append(rest);
       line.appendChild(s);
     };
-    add(num(st.players), st.players === 1 ? " player so far" : " players today");
+    // A tiny count makes the site look empty, so it waits for a real crowd.
+    if (st.players >= MIN_PLAYERS) add(num(st.players), " players today");
     if (st.avg_pct != null) add(fmt(st.avg_pct), " your average");
     // Your rarest find is the fun bit, so it gets named.
     const mine = st.cells.map((c) => c.mine).filter((m) => m && !m.hinted && m.pct != null);
@@ -165,6 +168,31 @@
       add(best.display_name, ` ${fmt(best.pct)}, your rarest`);
     }
   }
+
+  // "Next board in 5h 12m". Counts from the server's clock, so it's right in
+  // every time zone and when the phone's own clock is wrong.
+  function paintNext() {
+    const el = bar?.querySelector(".sb-next");
+    if (!el) return;
+    const end = state.board?.__nextAt;
+    el.hidden = !end;
+    if (!end) return;
+    const min = Math.ceil((end - Date.now()) / 60000);
+    el.replaceChildren();
+    if (min <= 0) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "Play the new board";
+      b.addEventListener("click", () => location.reload());
+      el.append(b);
+      return;
+    }
+    const b = document.createElement("b");
+    b.textContent = min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`;
+    el.append("Next board in ", b);
+  }
+  setInterval(() => { if (bar && !bar.hidden) paintNext(); }, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && bar && !bar.hidden) paintNext(); });
 
   function setView(key) {
     const grid = boardWrap.querySelector(":scope > .board-grid");
@@ -190,6 +218,7 @@
     if (!has) { if (bar) bar.hidden = true; closePop(); return; }
     ensureBar();
     fillBar();
+    paintNext();
     bar.hidden = false;
     setView(state.board.__view || "mine");
   }
@@ -217,6 +246,7 @@
 
   function apply(board, st) {
     board.__stats = st;
+    if (st.next_in > 0) board.__nextAt = Date.now() + st.next_in * 1000;
     board.__finished = true;
     paintCrowd();
     sync();

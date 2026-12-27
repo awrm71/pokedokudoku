@@ -10,7 +10,7 @@ import os
 import secrets
 import uuid
 from pathlib import Path
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import engine
 import pokedex_store
@@ -322,6 +322,12 @@ def _is_dated_seed(seed: str) -> bool:
         return date.fromisoformat(seed) <= date.today()
     except ValueError:
         return False
+
+
+def _next_board_in() -> int:
+    """Seconds until the next Daily, by the same server clock that picks the day."""
+    now = datetime.now()
+    return max(1, int((datetime.combine(now.date() + timedelta(days=1), datetime.min.time()) - now).total_seconds()) + 1)
 
 
 def is_daily_seed(seed: str) -> bool:
@@ -1266,6 +1272,7 @@ class DailyStatsResponse(BaseModel):
     players: int                    # players with at least one counted answer today
     avg_pct: Optional[float] = None # the player's average % over their counted squares
     counted: int = 0
+    next_in: Optional[int] = None   # seconds until the next Daily
     cells: List[CellStats]
 
 
@@ -1353,7 +1360,7 @@ def _daily_stats(client_id: str, seed: str) -> DailyStatsResponse:
     return DailyStatsResponse(
         seed=seed, players=counts["players"],
         avg_pct=round(sum(my_pcts) / len(my_pcts), 1) if my_pcts else None,
-        counted=len(my_pcts), cells=cells_out,
+        counted=len(my_pcts), next_in=_next_board_in(), cells=cells_out,
     )
 
 
