@@ -187,6 +187,8 @@ html.cf-light .modal-suggestion-btn { background: var(--card); border-color: var
 html.cf-light .modal-suggestion-btn:hover { background: var(--card-hover); }
 html.cf-light .modal-status { color: var(--ink-soft); }
 html.cf-light .board-scroll-hint { color: var(--ink-soft); }
+/* The account button's person is drawn near-white; dark on the light button. */
+html.cf-light .acct-btn .acct-ghost { filter: brightness(0.35); }
 html.cf-light .cell.drafted:not(.ok):not(.hint-cell) .picked-name { color: var(--warn); }
 html.cf-light .cc-switch button[aria-checked="true"],
 html.cf-light .cg-groups button[aria-selected="true"] { color: var(--ink); }
