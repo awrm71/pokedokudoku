@@ -1410,6 +1410,8 @@ document.getElementById("modalOk")?.addEventListener("click", async () => {
         // It moves for a moment when it lands (motion.js).
         window.PDD_MOTION?.celebrate(cellEl);
       }
+      // A short buzz if the player turned vibration on (comfort.js).
+      window.PDD_COMFORT?.buzz("ok");
       if (typeof verdict.lives_left === "number") state.lives = verdict.lives_left;
       setMessage(cell.shiny ? `★ Shiny ${_modalPicked.display_name}!` : "Pick accepted ✓", "var(--ok)");
       // Capture the pick BEFORE closing: closeCellModal() clears _modalPicked.
@@ -1446,6 +1448,7 @@ document.getElementById("modalOk")?.addEventListener("click", async () => {
         cellEl.classList.remove("ok", "drafted");
       }
       if (verdict.reason === "does_not_match" || verdict.reason === "duplicate") {
+        window.PDD_COMFORT?.buzz("err");
         // Flag the cell so it stays red when modal is closed
         const cell = state.cells.get(cellId);
         if (cell) {
