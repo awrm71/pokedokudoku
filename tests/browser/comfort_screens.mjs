@@ -4,7 +4,7 @@ import { worstContrast } from "./comfort.mjs";
 
 const SCREENS = [
   ["howto", "/", "#howToBtn", "#howToDialog[open]", [".howto h2", ".howto-lede", ".howto-mode strong", ".howto-mode p", ".howto-tips li"]],
-  ["draft", "/", "#modeDraftTab", ".db-title", [".db-title", ".db-kicker", ".db-summary"]],
+  ["draft", "/", "#modeDraftTab", ".db-title", [".db-title", ".db-kicker", ".db-summary", ".db-go"]],
   ["cube", "/cube.html", null, ".rc-name", [".rc-kind", ".rc-name", ".fl-name"]],
 ];
 

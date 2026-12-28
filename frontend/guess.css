@@ -1,0 +1,134 @@
+/* ============================================================================
+   guess.css — Guess the Pokémon (guess.html) and its mode tab, which
+   index.html and cube.html also show. Load after theme.css and cube-tab.css,
+   before comfort.css. Colours come from the theme variables only, so the
+   light theme (comfort.css) and colorblind colours apply by themselves.
+   ============================================================================ */
+:root {
+  --mode-guess: #b98ae0;
+  --px-guess: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23b98ae0' d='M3 1h5v1H3zM2 2h2v2H2zM7 2h2v3H7zM6 5h2v1H6zM5 6h2v2H5zM5 9h2v2H5z'/%3E%3C/svg%3E");
+}
+html.cf-light { --mode-guess: #7442a8; }
+
+/* Five tabs: one row, subtitles only where they fit. */
+nav.mode-tabs:has(> .mode-tab:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+nav.mode-tabs .mode-tab[data-mode="guess"] { --tab: var(--mode-guess); text-decoration: none; }
+.howto-mode[data-m="guess"] { --tab: var(--mode-guess); }
+.mode-tab[data-mode="guess"] .mt-icon, .howto-mode[data-m="guess"] .mt-icon { background-image: var(--px-guess) !important; }
+@media (max-width: 1279px) { nav.mode-tabs:has(> .mode-tab:nth-child(5)) .mt-sub { display: none; } }
+@media (max-width: 767px) {
+  nav.mode-tabs:has(> .mode-tab:nth-child(5)) { gap: 0.25rem; }
+  nav.mode-tabs:has(> .mode-tab:nth-child(5)) .mode-tab { padding-left: 0.1rem; padding-right: 0.1rem; min-height: 56px; }
+  nav.mode-tabs:has(> .mode-tab:nth-child(5)) .mt-name { font-size: 0.56rem; letter-spacing: 0.02em; }
+}
+
+/* ── The game ──────────────────────────────────────────────────────────── */
+.gs { display: grid; gap: 0.75rem; color: var(--ink); }
+.gs .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gs-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--shell-line); border-radius: 10px; background: var(--shell-panel);
+}
+.gs-chip, .gs-left { font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.72rem; letter-spacing: 0.04em; }
+.gs-chip { padding: 0.35rem 0.6rem; border: 2px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.gs-left { color: var(--ink); }
+.gs-msg {
+  margin: 0; padding: 0.6rem 0.75rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  border: 2px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--ink);
+  font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; white-space: pre-line;
+}
+.gs-msg[hidden], .gs-ask[hidden], .gs-end[hidden] { display: none; }
+
+.gs-ask { position: relative; }
+.gs-field input {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 0.85rem;
+  border: 2px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--ink);
+  font: 500 1rem "IBM Plex Mono", monospace;
+}
+.gs-field input::placeholder { color: var(--ink-faint); }
+.gs-suggest { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.gs-suggest:empty { display: none; }
+
+/* Buttons: own resting, hover and press looks, so styles.css's red
+   button:hover never sticks on a phone after a tap. */
+button:is(.gs-opt, .gs-btn) {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box; min-height: 44px; cursor: pointer;
+  border: 2px solid var(--line-strong); border-radius: 6px;
+  background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--edge); transform: none;
+  font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.8rem; letter-spacing: 0.03em;
+}
+button.gs-opt { width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem; text-align: left; box-shadow: none; }
+button.gs-btn { padding: 0 1rem; }
+button:is(.gs-opt, .gs-btn):is(:hover, :focus, :active) { background: var(--card); color: var(--ink); border-color: var(--line-strong); transform: none; }
+button.gs-btn:is(:hover, :focus) { box-shadow: 0 3px 0 var(--edge); }
+button.gs-opt:is(:hover, :focus, :active) { box-shadow: none; }
+button.gs-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+button:is(.gs-opt, .gs-btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { button:is(.gs-opt, .gs-btn):hover { background: var(--card-hover); border-color: var(--ink-faint); } }
+
+.gs-sprite { width: 40px; height: 40px; flex: none; image-rendering: pixelated; object-fit: contain; }
+
+/* ── End card ──────────────────────────────────────────────────────────── */
+.gs-end {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem;
+  border: 2px solid var(--line-strong); border-radius: 10px; background: var(--card);
+}
+.gs-end-img { width: 96px; height: 96px; image-rendering: pixelated; object-fit: contain; flex: none; }
+.gs-end-text { flex: 1 1 12rem; min-width: 0; display: grid; gap: 0.25rem; }
+.gs-end-title { margin: 0; font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 1rem; color: var(--ink); }
+.gs-end-sub, .gs-end-next { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ── Guesses ───────────────────────────────────────────────────────────── */
+.gs-head { display: none; }
+.gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.gs-row {
+  display: grid; gap: 0.4rem; padding: 0.5rem;
+  border: 2px solid var(--line); border-radius: 8px; background: var(--shell-panel);
+}
+.gs-row.gs-win { border-color: var(--ok); }
+.gs-who { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.gs-name { font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.8rem; color: var(--ink); overflow-wrap: anywhere; }
+.gs-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+.gs-cell {
+  display: grid; gap: 0.15rem; align-content: start; min-width: 0; padding: 0.35rem 0.3rem;
+  border: 2px solid var(--line); border-radius: 6px; background: var(--card); text-align: center;
+}
+.gs-lab { font-family: "IBM Plex Mono", monospace; font-size: 0.62rem; color: var(--ink-soft); }
+.gs-val { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.gs-word { font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.6rem; color: var(--ink); line-height: 1.2; }
+/* Words and marks carry the meaning; the edge colour only backs them up. */
+.gs-cell.r-match { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.gs-cell.r-elsewhere { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--card)); border-style: dashed; }
+.gs-cell:is(.r-higher, .r-lower) { border-color: var(--line-strong); }
+.gs-key { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 0.75rem; line-height: 1.5; color: var(--ink-soft); }
+
+@media (min-width: 768px) {
+  .gs-row { grid-template-columns: 12rem 1fr; align-items: center; }
+  .gs-lab { display: none; }
+  .gs-head {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem;
+    margin: 0 0 -0.4rem calc(12rem + 0.9rem); padding: 0 0.5rem;
+    font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.62rem; color: var(--ink-soft); text-align: center;
+  }
+  .gs-sprite { width: 48px; height: 48px; }
+}
+@media (max-width: 400px) {
+  .gs-word { font-size: 0.52rem; }
+  .gs-val { font-size: 0.72rem; }
+  .gs-cell { padding: 0.3rem 0.15rem; }
+}
+
+/* ── How to play ───────────────────────────────────────────────────────── */
+dialog.gs-how {
+  box-sizing: border-box; width: min(440px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem);
+  padding: 0; overflow: auto; color: var(--ink); background: var(--shell-panel);
+  border: 2px solid var(--line-strong); border-radius: 12px; box-shadow: 0 8px 0 var(--edge);
+}
+dialog.gs-how::backdrop { background: rgba(8, 8, 11, 0.72); }
+html.cf-light dialog.gs-how::backdrop { background: rgba(40, 34, 28, 0.45); }
+.gs-how-card { display: grid; gap: 0.6rem; padding: 1rem; font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; line-height: 1.45; }
+.gs-how-card h2 { margin: 0; font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 1rem; }
+.gs-how-card p, .gs-how-card ul { margin: 0; }
+.gs-how-card ul { padding-left: 1.1rem; }

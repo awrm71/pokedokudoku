@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08030f" />
+    <title>Guess · Route 81</title>
+    <meta name="description" content="Route 81 Guess: one hidden Pokémon a day, eight guesses. Each guess tells you about its types, generation, height and weight." />
+    <link rel="canonical" href="https://route81.app/guess.html" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Pixelify+Sans:wght@600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./brand-art.css" />
+    <link rel="stylesheet" href="./shell.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./cube-tab.css" />
+    <link rel="stylesheet" href="./guess.css" />
+    <!-- Comfort settings: last so it wins; the script runs before the page draws (no flash) -->
+    <link rel="stylesheet" href="./comfort.css" />
+    <script src="./comfort.js"></script>
+  </head>
+  <body class="guess-page">
+    <main class="app-shell">
+      <header class="app-header topbar">
+        <div class="brand">
+          <div>
+            <a href="./" class="route-sign-link" aria-label="Route 81 home">
+              <h1 class="route-sign" aria-label="Route 81">
+                <span class="rs-grass rs-back" aria-hidden="true"></span>
+                <span class="rs-plate" aria-hidden="true"><span class="rs-sky"></span></span>
+                <span class="rs-name" aria-hidden="true">Route 81</span>
+                <span class="rs-grass rs-front" aria-hidden="true"></span>
+              </h1>
+            </a>
+            <span class="brand-tag">Daily Pokémon logic grids</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="guessHowBtn" class="icon-btn" aria-label="How Guess works">
+            <span class="icon-btn-q" aria-hidden="true">?</span><span class="icon-btn-label">How to play</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="mode-tabs" aria-label="Game mode">
+        <a class="mode-tab" data-mode="daily" href="./">
+          <span class="mt-icon" aria-hidden="true"></span>
+          <span class="mt-text"><span class="mt-name">Daily</span><span class="mt-sub">New grid every day</span></span>
+        </a>
+        <a class="mode-tab" data-mode="draft" href="./#draft">
+          <span class="mt-icon" aria-hidden="true"></span>
+          <span class="mt-text"><span class="mt-name">Draft</span><span class="mt-sub">Build your own board</span></span>
+        </a>
+        <a class="mode-tab" data-mode="reverse" href="./#reverse">
+          <span class="mt-icon" aria-hidden="true"></span>
+          <span class="mt-text"><span class="mt-name">Reverse</span><span class="mt-sub">Guess the hidden rules</span></span>
+        </a>
+        <a class="mode-tab" data-mode="cube" href="./cube.html">
+          <span class="mt-icon" aria-hidden="true"></span>
+          <span class="mt-text"><span class="mt-name">Cube</span><span class="mt-sub">Six faces, 54 squares</span></span>
+        </a>
+        <a class="mode-tab active" data-mode="guess" href="./guess.html" aria-current="page">
+          <span class="mt-icon" aria-hidden="true"></span>
+          <span class="mt-text"><span class="mt-name">Guess</span><span class="mt-sub">One Pokémon a day</span></span>
+        </a>
+      </nav>
+
+      <section class="gs" aria-label="Guess the Pokémon">
+        <div class="gs-bar">
+          <span class="gs-chip" id="guessChip">Guess</span>
+          <span class="gs-left" id="guessLeft" role="status">8 guesses left</span>
+        </div>
+
+        <p class="gs-msg" id="guessMsg" role="alert" hidden></p>
+
+        <div class="gs-ask" id="guessAsk">
+          <label class="gs-field">
+            <span class="sr-only">Pokémon name</span>
+            <input type="text" id="guessInput" autocomplete="off" spellcheck="false"
+                   placeholder="Type a Pokémon" enterkeyhint="go" aria-controls="guessSuggest" />
+          </label>
+          <ul class="gs-suggest" id="guessSuggest" role="listbox" aria-label="Matching Pokémon"></ul>
+        </div>
+
+        <section class="gs-end" id="guessEnd" hidden aria-live="polite">
+          <img class="gs-end-img" id="guessEndImg" alt="" />
+          <div class="gs-end-text">
+            <h2 class="gs-end-title" id="guessEndTitle"></h2>
+            <p class="gs-end-sub" id="guessEndSub"></p>
+            <p class="gs-end-next" id="guessNext"></p>
+          </div>
+          <button type="button" class="gs-btn" id="guessShare">Share</button>
+        </section>
+
+        <div class="gs-head" aria-hidden="true">
+          <span>Type 1</span><span>Type 2</span><span>Gen</span><span>Height</span><span>Weight</span>
+        </div>
+        <ol class="gs-list" id="guessList" aria-label="Your guesses"></ol>
+        <p class="gs-key">✓ right · ↔ in the other type slot · ✕ no · ▲ the answer is higher · ▼ the answer is lower · ? no data</p>
+      </section>
+    </main>
+
+    <dialog class="gs-how" id="guessHow" aria-labelledby="guessHowTitle">
+      <div class="gs-how-card">
+        <h2 id="guessHowTitle">How Guess works</h2>
+        <p>There's one hidden Pokémon each day, the same for everyone. You have 8 guesses.</p>
+        <p>Each guess shows its type 1, type 2, generation, height and weight, and how they compare with the hidden Pokémon:</p>
+        <ul>
+          <li><b>✓ Right</b>: the same.</li>
+          <li><b>↔ Other slot</b>: the hidden Pokémon has this type, in the other slot.</li>
+          <li><b>✕ No</b>: not this type.</li>
+          <li><b>▲ Higher</b> or <b>▼ Lower</b>: the hidden Pokémon's number is higher or lower.</li>
+          <li><b>? No data</b>: only for a Gmax form's weight, which the games don't list. The hidden Pokémon is never a Gmax form.</li>
+        </ul>
+        <p>Guess doesn't change your Pokédex or your Daily streak. A new Pokémon comes with the new Daily.</p>
+        <button type="button" class="gs-btn" data-close>Play</button>
+      </div>
+    </dialog>
+
+    <footer class="site-foot">
+      <span><a href="./how-to-play.html">How to play</a> · <a href="./about.html">About</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
+      <span>A fan-made game. Not affiliated with Nintendo, Game Freak or The Pokémon Company.</span>
+    </footer>
+
+    <script src="./guess.js"></script>
+  </body>
+</html>

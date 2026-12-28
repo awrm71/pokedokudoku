@@ -664,6 +664,12 @@ challenge_api.attach(app, challenge_api.Ctx(
 import calendar_api
 calendar_api.attach(app)
 
+# Guess the Pokémon, once a day (guess_api.py / guess_store.py, page guess.html).
+import guess_store
+import guess_api
+guess_store.init_db()
+guess_api.attach(app, df_play, lambda name: engine.resolve_input_to_key(name, name_index))
+
 @app.get("/sprite/shiny/{pokemon_id}.png")
 def get_shiny_sprite(pokemon_id: int):
     """Shiny version of /sprite/{id}.png: local file if the sprites repo has
