@@ -5,7 +5,10 @@
 // of at least 4.5:1 in both themes, and the same settings on cube.html.
 // Vibration: only offered where the phone can vibrate; buzzes on a pick.
 // Also: device asks for reduced motion (Less motion starts on, animations
-// stop), a damaged saved value, blocked storage, a second visitor, double taps.
+// stop), a damaged saved value, blocked storage, a second visitor, double taps,
+// and a switch tapped ON then OFF on a phone looking like any other OFF switch
+// (computed colour and real screen pixels). Phone light theme: the view tabs
+// are readable and the small map is light.
 const T = { timeout: 45000 };
 const real = (errors) => errors.filter((e) => !/Failed to load resource|status of 404/i.test(e));
 const rx = (s) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
@@ -69,6 +72,24 @@ async function checkFits(page, label) {
   check(r.pl >= 0 && r.pr <= r.vw + 0.5, `${label}: panel spills sideways (${r.pl}-${r.pr} of ${r.vw})`);
   check(r.sw <= r.cw + 1, `${label}: panel content scrolls sideways (${r.sw} > ${r.cw})`);
   check(r.bl >= 0 && r.br <= r.vw + 0.5, `${label}: gear button off screen (${r.bl}-${r.br} of ${r.vw})`);
+}
+
+// Average colour of a screenshot (PNG bytes), decoded by the page's own canvas.
+async function avgColour(page, png) {
+  return page.evaluate(async (b64) => {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const img = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const c = document.createElement("canvas");
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; }
+    return sum.map((v) => Math.round(v / (d.length / 4)));
+  }, png.toString("base64"));
 }
 
 // Lowest text contrast among the listed elements (WCAG formula).
@@ -189,10 +210,56 @@ export default async function ({ base, open, shot, check: runnerCheck, sizes }) 
       const errMsg = page.locator("#modalStatus.err");
       await okCell.or(errMsg).first().waitFor(T);
       if (await page.locator("#cellModal.open").count()) await page.locator("#modalClose").click();
+      // The pick window fades out; wait until it is really gone from the screen.
+      const modalGone = await page.waitForFunction(() => {
+        const m = document.getElementById("cellModal");
+        return !m.classList.contains("open") && getComputedStyle(m).opacity === "0";
+      }, null, T).then(() => true, () => false);
+      check(modalGone, `${size}: the pick window didn't close`);
       const mark = await page.locator('#boardWrap .cell[data-cell-id="0:0"] .result-mark').textContent();
       check(/[✓✕]/.test(mark || ""), `${size}: the square shows no ✓ or ✕ after a pick`);
       if (canBuzz) check((await page.evaluate(() => window.__buzz.length)) > before, `${size}: no buzz on a pick`);
+      // The board picture: light theme and colorblind colours on, comfort and pick windows closed.
+      check(!(await page.locator("#comfortPanel[open]").count()), `${size}: comfort window still open for the board picture`);
+      check(!(await page.locator("#cellModal.open").count()), `${size}: pick window still open for the board picture`);
+      check(await htmlHas(page, "cf-light") && await htmlHas(page, "cf-cb"), `${size}: light or colorblind off for the board picture`);
       await shot(page, `comfort-board-light-cb-${size}`);
+
+      // Phone, light theme: the Rows / Columns / Full grid tabs are readable
+      // whichever one is chosen, and the small map beside the rule is light.
+      if (size === "phone") {
+        const tabs = page.locator(".m-bar-fwd .m-view-btn");
+        await tabs.first().waitFor(T);
+        check((await tabs.count()) === 3, `phone light: expected 3 view tabs, found ${await tabs.count()}`);
+        const tabSel = (v) => `.m-bar-fwd .m-view-btn[data-view="${v}"]`;
+        for (const v of ["grid", "cols", "rows"]) {
+          await page.locator(tabSel(v)).click();
+          check((await page.locator(tabSel(v)).getAttribute("aria-pressed")) === "true", `phone light: ${v} tab didn't get chosen`);
+          for (const t of ["rows", "cols", "grid"]) {
+            check(await page.locator(tabSel(t)).isVisible(), `phone light: ${t} tab not visible`);
+            const c = await worstContrast(page, [tabSel(t)]);
+            check(c.ratio >= 4.5, `phone light, ${v} chosen: ${t} tab contrast ${c.ratio}:1`);
+          }
+        }
+        await page.locator(".m-bar-fwd .m-mini").waitFor(T);
+        // Map squares are buttons, and the site-wide button rule fades their
+        // background over 120 ms. After the last tab tap, squares that just left
+        // the current line are still fading from its red tint, so wait for
+        // running fades (CSS transitions, never the endless animations) to end.
+        await page.evaluate(() => Promise.all(document.getAnimations()
+          .filter((a) => "transitionProperty" in a)
+          .map((a) => a.finished.catch(() => {}))));
+        const lum =await page.evaluate((sels) => sels.map((s) => {
+          const el = document.querySelector(s);
+          if (!el) return { s, l: -1, a: 0 };
+          const m = (getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/) || [, ""])[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+          if (m.length < 3) return { s, l: -1, a: 0, raw: getComputedStyle(el).backgroundColor };
+          const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+          return { s, l: Math.round((0.2126 * r + 0.7152 * g + 0.0722 * b) * 100) / 100, a: m.length > 3 ? m[3] : 1 };
+        }), [".m-bar-fwd .m-views", ".m-bar-fwd .m-mini", '.m-bar-fwd .m-sq[data-state=""]:not(.is-line)']);
+        for (const x of lum) check(x.l >= 0.6 && x.a === 1, `phone light: ${x.s} is still dark (luminance ${x.l}, alpha ${x.a}${x.raw ? `, ${x.raw}` : ""})`);
+        await shot(page, "comfort-phone-tabs-map-light");
+      }
 
       // Less motion: no animation runs longer than a blink.
       const longAnim = await page.evaluate(() => [...document.querySelectorAll("*")].some((el) => {
@@ -273,6 +340,58 @@ export default async function ({ base, open, shot, check: runnerCheck, sizes }) 
     await shot(r.page, "comfort-reduced-motion-phone");
     check(!real(r.errors).length, real(r.errors).join(" | "));
   } finally { await r.close(); }
+
+  // Phone with touch: a switch tapped ON then OFF looks like an untouched OFF
+  // switch. styles.css's button:hover sticks after a tap on phones and used to
+  // leave it solid red.
+  const t = await open("phone");
+  try {
+    const p = t.page;
+    await p.goto(base + "/");
+    await closeWelcome(p);
+    await p.locator("#comfortBtn").tap();
+    await p.locator("#comfortPanel[open]").waitFor(T);
+    check(!(await isOn(p, "light")) && !(await isOn(p, "cb")), "tap test: a new visitor's switches aren't off");
+    // Chrome paints a see-through blue "tap highlight" over tapped buttons;
+    // a computed background can't see it, so check it's off and compare pixels.
+    const highlights = await p.evaluate(() => ["#cf-cb", "#cf-light", "#comfortClose", "#comfortDone"]
+      .map((s) => [s, document.querySelector(s) && getComputedStyle(document.querySelector(s)).webkitTapHighlightColor]));
+    for (const [s, c] of highlights) check(c === "rgba(0, 0, 0, 0)", `tap test: ${s} still gets the blue tap highlight (${c})`);
+    const sw = p.locator("#cf-cb");
+    const untouched = p.locator("#cf-light");
+    await sw.tap();
+    check(await isOn(p, "cb"), "tap test: switch didn't turn on with a tap");
+    // Let the short colour fade and knob slide finish before taking pixels.
+    const settled = () => p.waitForFunction(() => !document.getElementById("cf-cb").getAnimations({ subtree: true }).length, null, T);
+    await settled();
+    // The pixel check can tell ON from OFF (so it can see a colour change at all).
+    const onPx = await avgColour(p, await sw.screenshot());
+    const offPx = await avgColour(p, await untouched.screenshot());
+    check(onPx.some((v, i) => Math.abs(v - offPx[i]) > 6), `tap test: pixel check can't tell ON (${onPx}) from OFF (${offPx})`);
+    await sw.tap();
+    check(!(await isOn(p, "cb")), "tap test: switch didn't turn off with a second tap");
+    // Waits out the short colour transition, then compares.
+    const sameBg = () => p.waitForFunction(() => {
+      const bg = (id) => getComputedStyle(document.getElementById(id)).backgroundColor;
+      return bg("cf-cb") === bg("cf-light");
+    }, null, { timeout: 3000 }).then(() => true, () => false);
+    const colours = () => p.evaluate(() => ["cf-cb", "cf-light"]
+      .map((id) => getComputedStyle(document.getElementById(id)).backgroundColor).join(" vs untouched "));
+    check(await sameBg(), `tap test: switch turned off by a tap has background ${await colours()}`);
+    // What is really on screen, straight after the tap: same colour as an untouched OFF switch.
+    await settled();
+    const tappedPx = await avgColour(p, await sw.screenshot());
+    const restPx = await avgColour(p, await untouched.screenshot());
+    check(tappedPx.every((v, i) => Math.abs(v - restPx[i]) <= 4),
+      `tap test: on screen the switch just tapped OFF is rgb(${tappedPx}) but an untouched OFF switch is rgb(${restPx})`);
+    await shot(p, "comfort-switch-after-tap-phone");
+    // The pointer still resting on it (a stuck hover) changes nothing either.
+    await sw.hover();
+    check(await sameBg(), `tap test: hovered OFF switch has background ${await colours()}`);
+    await p.locator("#comfortDone").tap();
+    await p.locator("#comfortPanel").waitFor({ state: "hidden" });
+    check(!real(t.errors).length, real(t.errors).join(" | "));
+  } finally { await t.close(); }
 
   // A damaged saved value: the page loads with defaults and can save again.
   const d = await open("desktop");

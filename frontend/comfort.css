@@ -102,7 +102,37 @@ dialog.cf-panel::backdrop { background: rgba(8, 8, 11, 0.72); }
   box-shadow: 0 3px 0 var(--edge);
   font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.85rem; cursor: pointer;
 }
-.cf-done:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+
+/* Own hover, press and focus looks. styles.css's button:hover (solid accent
+   red) and button:active (press down) outrank a single class, and on phones
+   the hover sticks after a tap, so a switch just turned OFF stayed red.
+   "button.cf-…" plus the state outranks them; each state keeps the resting
+   colours, so an OFF switch looks like every other OFF switch. Hover effects
+   only where there is a real mouse: @media (hover: hover) below.
+   Chrome on phones also paints its own see-through blue "tap highlight" over
+   a tapped button (it isn't a background, so styles can't see it): a switch
+   just turned OFF showed blue. Turned off here; the ON/OFF word and the
+   knob already show the tap worked. */
+button:is(.cf-switch, .cf-close, .cf-done) { -webkit-tap-highlight-color: transparent; }
+button.cf-switch:is(:hover, :active, :focus, :focus-visible) {
+  background: var(--bg-2); border-color: var(--line-strong); color: var(--ink-soft);
+  box-shadow: none; transform: none;
+}
+button.cf-switch[aria-checked="true"]:is(:hover, :active, :focus, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); border-color: var(--accent); color: var(--ink);
+}
+button:is(.cf-close, .cf-done):is(:hover, :active, :focus, :focus-visible) {
+  background: var(--card); border-color: var(--line-strong); color: var(--ink);
+}
+button.cf-close:is(:hover, :active, :focus, :focus-visible) { box-shadow: none; transform: none; }
+button.cf-done:is(:hover, :focus, :focus-visible) { box-shadow: 0 3px 0 var(--edge); transform: none; }
+button.cf-done:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+button:is(.cf-switch, .cf-close, .cf-done):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  button.cf-switch:hover { border-color: var(--ink-soft); }
+  button.cf-switch[aria-checked="true"]:hover { border-color: var(--accent-hi); }
+  button:is(.cf-close, .cf-done):hover { background: var(--card-hover); border-color: var(--ink-faint); }
+}
 
 /* ── Light theme ───────────────────────────────────────────────────────── */
 /* Contrast on --bg-deep #f4efe4 / --card #fffaf0:
@@ -160,6 +190,30 @@ html.cf-light .board-scroll-hint { color: var(--ink-soft); }
 html.cf-light .cell.drafted:not(.ok):not(.hint-cell) .picked-name { color: var(--warn); }
 html.cf-light .cc-switch button[aria-checked="true"],
 html.cf-light .cg-groups button[aria-selected="true"] { color: var(--ink); }
+
+/* Phone layout (mobile.css) has its dark colours written in: the Rows /
+   Columns / Full grid tabs sat on near-black, and the small 9x9 map was black.
+   Tabs: ink-soft #4f4a57 on --card #fffaf0 8.4:1; the chosen tab ink #1d1a22
+   on its pale red 13.4:1. :where() keeps the map squares' own right, wrong
+   and current-line colours on top. */
+@media (max-width: 767px) {
+  html.cf-light .m-views { background: var(--card); border-color: var(--line-strong); }
+  html.cf-light .m-view-btn { color: var(--ink-soft); }
+  html.cf-light .m-view-btn[aria-pressed="true"] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  html.cf-light .m-bar button:focus-visible { outline-color: var(--focus); }
+  html.cf-light .m-mini { background: var(--bg-2); border-color: var(--line-strong); }
+  html.cf-light :where(.m-sq) { background: var(--card); }
+  html.cf-light .m-band { border-color: var(--accent); }
+  html.cf-light .m-track { background: rgba(29, 26, 34, 0.12); }
+  html.cf-light .m-count:not(.done) .m-fill { background: var(--accent); }
+  /* Colorblind: the map's right and wrong squares were green and red. */
+  html.cf-cb .m-sq[data-state="ok"] { background: color-mix(in srgb, var(--ok) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 60%, transparent); }
+  html.cf-cb .m-sq[data-state="err"] { background: color-mix(in srgb, var(--err) 30%, transparent); }
+}
 
 /* Pop-up sheets with their own dark artwork (Pokédex, Draft builder, Reverse,
    stats, account, calendar, challenge link, cube windows) keep the dark
@@ -226,6 +280,6 @@ html.cf-calm .dx-stage.px-enter .dx-hero-img, html.cf-calm .dx-stage.px-enter .d
 /* The panel's own motion (the knob slide) also stops on the device setting. */
 @media (prefers-reduced-motion: reduce) {
   .cf-knob, .cf-done { transition: none !important; }
-  .cf-done:active { transform: none; }
+  button.cf-done:active { transform: none; }
 }
 html.cf-calm .cf-knob { transition: none !important; }
