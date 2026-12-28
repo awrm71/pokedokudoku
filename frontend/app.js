@@ -661,6 +661,8 @@ function triggerGameOver() {
   document.querySelectorAll(".pip-hint").forEach((pip) => { pip.disabled = true; });
   setMessage("Out of lives. Board locked.", "var(--err)");
   window.PDD_STATS?.boardEnded();
+  window.PDD_SHARE?.sync();
+  window.PDD_CHALLENGE?.ended();
 }
 
 function triggerWin(correct, total) {
@@ -669,6 +671,8 @@ function triggerWin(correct, total) {
   if (banner) banner.classList.add("visible");
   setMessage(`Board complete: ${correct}/${total} correct.`, "var(--ok)");
   window.PDD_STATS?.boardEnded();
+  window.PDD_SHARE?.sync();
+  window.PDD_CHALLENGE?.ended();
 }
 
 async function useHint() {
@@ -1079,6 +1083,9 @@ function applyLoadedBoard(board, runtimeMode, message, tone = "var(--ok)") {
   setMessage(message, tone);
   updateHUD();
 }
+// The unwrapped version, for boards outside draft.js's Daily/Draft slots
+// (calendar.js plays past boards through it).
+window.PDD_APPLY_BOARD = applyLoadedBoard;
 
 async function loadBoard(seed = "") {
   // A new Shuffle board (seed given) is a natural break; the daily load isn't.
@@ -1419,9 +1426,13 @@ document.getElementById("modalOk")?.addEventListener("click", async () => {
       // The saved Daily disagrees with this page (another tab, or the board
       // already ended): reload it from the server.
       closeCellModal();
+      // In a challenge, reload the challenge from the server, not the Daily (challenge.js).
+      const inChallenge = !!window.PDD_CHALLENGE?.active();
       setMessage(verdict.reason === "board_locked"
-        ? "Today's board is already finished." : "That square was already filled. Syncing.", "var(--warn)");
-      loadBoard();
+        ? (inChallenge ? "Your turn on this challenge has already ended." : "Today's board is already finished.")
+        : "That square was already filled. Syncing.", "var(--warn)");
+      if (inChallenge) window.PDD_CHALLENGE.reload();
+      else loadBoard();
     } else {
       const reasonMap = {
         duplicate:       "Already used on this board. Costs a life.",

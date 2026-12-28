@@ -208,6 +208,7 @@
   // Shows or hides everything to match the board on screen. app.js calls this
   // from updateHUD, which also runs when draft.js swaps Daily/Draft boards.
   function sync() {
+    window.PDD_SHARE?.sync();          // Share button follows the same board (share.js)
     const daily = isDaily();
     if (btn) {
       btn.hidden = !daily;

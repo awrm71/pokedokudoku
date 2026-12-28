@@ -1,0 +1,165 @@
+/* calendar.css — Calendar of past boards (calendar.js). Same flat pixel look
+   and colors as theme.css / challenge.css; every tap target is at least 44 px. */
+
+/* Past boards can't be shared as a Daily result. */
+body.cal-on #shareRow { display: none !important; }
+
+.cal-note {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem;
+  color: var(--ink-soft, #a7a1ae);
+}
+
+.cal-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.72);
+}
+.cal-sheet[hidden] { display: none; }
+.cal-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  background: var(--shell-panel, #18171e);
+  border: 1px solid var(--shell-line, #2c2a35);
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 3px 0 var(--edge, #0b0a0e);
+}
+.cal-title {
+  margin: 0 3rem 0.5rem 0;
+  font-family: "Pixelify Sans", "Silkscreen", monospace;
+  font-size: 1.35rem;
+  color: var(--ink, #ece6dc);
+}
+.cal-x {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--line, #2a2832);
+  border-radius: 8px;
+  color: var(--ink-soft, #a7a1ae);
+  box-shadow: none;
+}
+.cal-nav {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.cal-arrow {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+  background: var(--card, #1b1a21);
+  border: 1px solid var(--line-strong, #3a3745);
+  border-radius: 8px;
+  color: var(--ink, #ece6dc);
+  box-shadow: none;
+}
+.cal-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+.cal-month {
+  text-align: center;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink, #ece6dc);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.cal-wd {
+  text-align: center;
+  font-family: "Silkscreen", monospace;
+  font-size: 0.6rem;
+  color: var(--ink-soft, #a7a1ae);
+  padding: 0.15rem 0;
+}
+.cal-day {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.2rem 0 0.9rem;
+  font-family: "Silkscreen", "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  background: var(--card, #1b1a21);
+  border: 1px solid var(--line, #2a2832);
+  border-radius: 6px;
+  color: var(--ink, #ece6dc);
+  box-shadow: none;
+}
+.cal-day:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft, #a7a1ae);
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.cal-day .cal-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.15rem;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+.cal-day[data-status="started"] { border-color: var(--warn, #e9a23b); }
+.cal-day[data-status="started"] .cal-mark { color: var(--warn, #e9a23b); }
+.cal-day[data-status="finished"] { border-color: var(--ok, #4cc38a); }
+.cal-day[data-status="finished"] .cal-mark { color: var(--ok, #4cc38a); }
+/* Played as that day's Daily (step 3b): the same dot or tick, plus a small
+   square pixel in the top corner, in the day's status color. */
+.cal-day.as-daily::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--ok, #4cc38a);
+}
+.cal-day.as-daily[data-status="started"]::before { background: var(--warn, #e9a23b); }
+.cal-day.today { border-color: var(--accent-hi, #f05a4d); }
+.cal-day.today .cal-mark { color: var(--accent-hi, #f05a4d); font-family: "Silkscreen", monospace; font-size: 0.5rem; }
+.cal-day.current { outline: 2px solid var(--ink, #ece6dc); outline-offset: 1px; }
+
+.cal-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  color: var(--ink-soft, #a7a1ae);
+}
+.cal-key b { font-weight: 400; margin-right: 0.25rem; }
+.cal-key .k-started { color: var(--warn, #e9a23b); }
+.cal-key .k-finished { color: var(--ok, #4cc38a); }
+.cal-msg {
+  min-height: 1.1em;
+  margin: 0.5rem 0 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--ink-soft, #a7a1ae);
+}
+.cal-msg.err { color: var(--err, #ef5b4f); }
+.cal-retry { min-height: 44px; margin-top: 0.4rem; }
+.cal-retry[hidden] { display: none; }

@@ -615,11 +615,14 @@
     <link rel="stylesheet" href="./pokedex.css" />
     <link rel="stylesheet" href="./shiny.css" />
     <link rel="stylesheet" href="./stats.css" />
+    <link rel="stylesheet" href="./share.css" />
     <link rel="stylesheet" href="./account.css" />
     <link rel="stylesheet" href="./ads.css" />
     <link rel="stylesheet" href="./theme.css" />
     <link rel="stylesheet" href="./motion.css" />
     <link rel="stylesheet" href="./cube-tab.css" />
+    <link rel="stylesheet" href="./challenge.css" />
+    <link rel="stylesheet" href="./calendar.css" />
     <link rel="stylesheet" href="./type-cards.css" />
   </head>
   <body>
@@ -678,12 +681,15 @@
       <div class="mode-context" id="modeContext">
         <div class="ctx-panel" data-ctx="daily">
           <button type="button" class="ctx-btn" id="ctxShuffleBtn" title="Deal a fresh random board">Shuffle</button>
+          <button type="button" class="ctx-btn" id="ctxCalendarBtn" title="Play an earlier day's board">Past boards</button>
           <button type="button" class="ctx-btn" id="ctxStatsBtn" title="See how everyone answered today's board" hidden>Stats</button>
+          <button type="button" class="ctx-btn ch-make" id="ctxChallengeBtn" title="Send this board to a friend and compare results" hidden>Challenge a friend</button>
           <span class="ctx-meta" id="boardMeta">Loading board…</span>
           <span class="ctx-msg message" id="message"></span>
         </div>
         <div class="ctx-panel hidden" data-ctx="draft">
           <button type="button" class="ctx-btn" id="ctxConfigureDraftBtn">Edit draft</button>
+          <button type="button" class="ctx-btn ch-make" id="ctxChallengeDraftBtn" title="Send this board to a friend and compare results" hidden>Challenge a friend</button>
           <span class="ctx-meta" id="boardMetaDraft"></span>
           <span class="ctx-msg message" id="messageDraft"></span>
         </div>
@@ -693,6 +699,22 @@
           <button type="button" class="ctx-btn" id="revIndexBtn">Categories</button>
           <span class="ctx-meta" id="revMeta"></span>
           <span class="ctx-msg" id="revMessage"></span>
+        </div>
+        <!-- Challenge a friend (challenge.js): no tab of its own; Daily or Draft leaves it. -->
+        <div class="ctx-panel hidden" data-ctx="challenge">
+          <span class="ch-clock" id="chClock" role="timer" aria-label="Time since you pressed Start" hidden>0:00</span>
+          <button type="button" class="ctx-btn" id="chEndBtn" hidden>End my turn</button>
+          <button type="button" class="ctx-btn" id="chLeaveBtn">Back to Daily</button>
+          <span class="ctx-meta" id="boardMetaChallenge"></span>
+          <span class="ctx-msg message" id="messageChallenge"></span>
+        </div>
+        <!-- Calendar of past boards (calendar.js): no tab of its own; Daily or Draft leaves it. -->
+        <div class="ctx-panel hidden" data-ctx="calendar">
+          <button type="button" class="ctx-btn" id="calPickBtn">Pick a day</button>
+          <button type="button" class="ctx-btn" id="calLeaveBtn">Back to Daily</button>
+          <span class="cal-note" id="calNote">Past board, doesn't count toward your Pokédex or streak</span>
+          <span class="ctx-meta" id="boardMetaCalendar"></span>
+          <span class="ctx-msg message" id="messageCalendar"></span>
         </div>
       </div>
 
@@ -772,6 +794,12 @@
           Every square filled.
         </span>
         <button type="button" id="newAfterWinBtn" class="ghost" style="flex-shrink:0;font-size:0.78rem">New board</button>
+      </div>
+
+      <!-- Daily only: share a spoiler-free result grid once the board ends (share.js) -->
+      <div class="share-row" id="shareRow" hidden>
+        <button type="button" id="shareBtn" class="ghost">Share</button>
+        <span class="share-msg" id="shareMsg" role="status" aria-live="polite"></span>
       </div>
 
       <div id="boardWrap" class="board-wrap" role="region" aria-label="Route 81 board"></div>
@@ -1100,7 +1128,10 @@
     <script src="./app.js"></script>
     <script src="./shiny.js"></script>
     <script src="./stats.js"></script>
+    <script src="./share.js"></script>
     <script src="./draft.js"></script>
+    <script src="./challenge.js"></script>
+    <script src="./calendar.js"></script>
     <script src="./pokedex.js"></script>
     <script src="./Reverse.js"></script>
     <script src="./mobile.js"></script>

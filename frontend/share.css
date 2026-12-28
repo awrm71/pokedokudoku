@@ -1,0 +1,21 @@
+/* share.css — the Daily Board's Share button (pairs with share.js) */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  margin-bottom: 0.55rem;
+}
+.share-row[hidden] { display: none; }
+.share-row button { font-size: 0.78rem; flex-shrink: 0; }
+.share-msg {
+  min-width: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--ok);
+}
+
+/* Hidden with the rest of the forward game in Reverse and the Draft builder. */
+body.reverse-active .share-row,
+body.draft-building .share-row { display: none; }

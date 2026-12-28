@@ -57,6 +57,7 @@ from pydantic import BaseModel
 
 import accounts_store
 from accounts_store import AccountError
+import challenge_store
 import daily_store
 import pokedex_store
 import reverse_store
@@ -265,6 +266,7 @@ def _sign_in(acct: dict, is_new: bool, request: Request, response: Response) -> 
         merged = pokedex_store.merge_client(guest, acct["id"])
         reverse_store.merge_client(guest, acct["id"])
         daily_store.merge_client(guest, acct["id"])
+        challenge_store.merge_client(guest, acct["id"])
     old = request.cookies.get(COOKIE)
     if old:
         accounts_store.delete_session(old)

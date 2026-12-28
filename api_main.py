@@ -441,6 +441,7 @@ async def get_board(seed: str | None = None, n: int = 9, n_rows: int | None = No
     row_count = n_rows if n_rows is not None else n
     col_count = n_cols if n_cols is not None else n
     board_seed = seed or str(date.today())
+    calendar_api.check_day(board_seed)
     loop = asyncio.get_event_loop()
     try:
         board = await asyncio.wait_for(
@@ -647,6 +648,22 @@ cube_api.attach(app, cube_api.Ctx(
         len(pokedex_store.get_prestige(cid)) if cid else 0, 0)),
 ))
 
+# Challenge a friend (challenge_store.py / challenge_api.py). Boards come from
+# the same generator; /validate and /hint hand "vs-" seeds to challenge_api.
+import challenge_api
+challenge_api.attach(app, challenge_api.Ctx(
+    df_play=df_play, rules=rules, rule_masks=rule_masks,
+    executor=_board_executor,
+    compact_rule_label=compact_rule_label,
+    get_board=_get_or_generate_board,
+    draft_known=lambda seed: seed in _draft_configs,
+))
+
+# Calendar of past boards (calendar_api.py): GET /boards/past, and the date
+# check /board, /validate and /hint run so no future day is ever served.
+import calendar_api
+calendar_api.attach(app)
+
 @app.get("/sprite/shiny/{pokemon_id}.png")
 def get_shiny_sprite(pokemon_id: int):
     """Shiny version of /sprite/{id}.png: local file if the sprites repo has
@@ -706,6 +723,9 @@ def validate_pick_api(
     payload: ValidatePickRequest,
     x_client_id: str | None = Header(default=None, alias="X-Client-Id"),
 ):
+    if payload.seed.startswith(challenge_api.SEED_PREFIX):
+        return challenge_api.validate(payload, x_client_id)
+    calendar_api.check_day(payload.seed)
     board = _get_or_generate_board(payload.seed, payload.n_rows, payload.n_cols)
 
     if board is None:
@@ -812,7 +832,7 @@ def validate_pick_api(
             pct=_pct(same, total), finished=done,
         )
 
-    elif res.ok:
+    elif res.ok and not calendar_api.no_shiny(payload.seed):
         # Draft and Shuffle boards: same odds (charms count; streaks don't,
         # since only the Daily builds one), but nothing is registered.
         charms = len(pokedex_store.get_prestige(x_client_id)) if x_client_id else 0
@@ -1146,6 +1166,9 @@ def claim_pokedex(payload: ClaimPokedexRequest):
 def get_hint(seed: str, n: int = 9, n_rows: int | None = None, n_cols: int | None = None,
              row_i: int = 0, col_j: int = 0, used_keys: str = "",
              x_client_id: str | None = Header(default=None, alias="X-Client-Id")):
+    if seed.startswith(challenge_api.SEED_PREFIX):
+        return challenge_api.hint(seed, row_i, col_j, x_client_id)
+    calendar_api.check_day(seed)
     row_count = n_rows if n_rows is not None else n
     col_count = n_cols if n_cols is not None else n
     board = _get_or_generate_board(seed, row_count, col_count)
