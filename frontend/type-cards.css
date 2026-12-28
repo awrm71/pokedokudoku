@@ -56,6 +56,10 @@
 @media (max-width: 767px) {
   .row-head > .type-badge-custom { --ts: 50px; }
   .m-fit .row-head > .type-badge-custom { --ts: 30px; }
+  /* Column headers: picture and name must not touch, or the picture covers the name. */
+  .rule-head > .type-badge-custom { gap: 0; padding: 0 1px !important; }
+  .rule-head > .type-badge-custom .px-ti.tbi { margin: 0 !important; }
+  .rule-head > .type-badge-custom .tbn { line-height: 9px; }
   /* One line at a time: the card spans the top of each tile. */
   .m-focus .m-chip .type-badge-custom { width: 100%; height: 34px; justify-content: safe center; gap: 1px; padding: 0 2px 2px 0; letter-spacing: 0; }
   .m-focus .m-chip .type-badge-custom .tbn { font-size: 0.62rem; letter-spacing: 0; }
