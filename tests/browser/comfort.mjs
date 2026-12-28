@@ -93,7 +93,7 @@ async function avgColour(page, png) {
 }
 
 // Lowest text contrast among the listed elements (WCAG formula).
-async function worstContrast(page, selectors) {
+export async function worstContrast(page, selectors) {
   return page.evaluate((sels) => {
     const parse = (s) => {
       let m = s.match(/color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)(?: \/ ([\d.]+))?\)/);

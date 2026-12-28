@@ -216,10 +216,12 @@ html.cf-light .cg-groups button[aria-selected="true"] { color: var(--ink); }
 }
 
 /* Pop-up sheets with their own dark artwork (Pokédex, Draft builder, Reverse,
-   stats, account, calendar, challenge link, cube windows) keep the dark
+   stats, account, calendar, challenge link, how to play, cube windows), the
+   cube itself and its rule labels keep the dark
    palette, so every colour inside them still has its tested contrast. */
 html.cf-light :is(.dex-overlay, .rev-modal, .cat-tip, .sp, .db-card, .acct, .acct-nudge,
-                  .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm) {
+                  .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm, dialog.howto,
+                  .rk-face, .rc:not(.rc-hidden)) {
   color-scheme: dark;
   --bg-deep: #121117; --bg-1: #121117; --bg-2: #17161d;
   --ink: #ece6dc; --ink-soft: #a7a1ae; --ink-faint: #8a8592;
@@ -232,13 +234,23 @@ html.cf-light :is(.dex-overlay, .rev-modal, .cat-tip, .sp, .db-card, .acct, .acc
   color: var(--ink);
 }
 
+/* Draft builder: the words outside its dark cards sit on the light page. */
+html.cf-light .db-title { color: var(--ink); }
+html.cf-light .db-kicker,
+html.cf-light .db-summary.warn { color: var(--warn); }
+html.cf-light .db-summary { color: var(--ink-soft); }
+html.cf-light .db-error { color: var(--err); }
+html.cf-light .db-resume { color: var(--ink); border-color: var(--line-strong); }
+@media (max-width: 767px) { html.cf-light .db-deal { background: rgba(244, 239, 228, 0.94); } }
+
 /* ── Colorblind-safe right and wrong ───────────────────────────────────── */
 /* Dark: ok #5aa9ff 7.0:1, err #f39237 7.6:1 on --card #1b1a21.
    Light: ok #1f5fb8 5.9:1, err #a64b00 5.7:1 on --card #fffaf0. */
 html.cf-cb { --ok: #5aa9ff; --err: #f39237; }
 html.cf-cb.cf-light { --ok: #1f5fb8; --err: #a64b00; }
 html.cf-cb.cf-light :is(.dex-overlay, .rev-modal, .cat-tip, .sp, .db-card, .acct, .acct-nudge,
-                        .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm) { --ok: #5aa9ff; --err: #f39237; }
+                        .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm, dialog.howto,
+                  .rk-face, .rc:not(.rc-hidden)) { --ok: #5aa9ff; --err: #f39237; }
 
 /* Older rules with the red and green written in. */
 html.cf-cb .cell.ok .result-mark { border-color: color-mix(in srgb, var(--ok) 50%, transparent); background: color-mix(in srgb, var(--ok) 14%, transparent); }
