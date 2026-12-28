@@ -37,6 +37,9 @@
   const panel = document.querySelector('.ctx-panel[data-ctx="calendar"]');
   const openBtn = $("ctxCalendarBtn");
   if (!panel || !openBtn) return;
+  // Build once: a second run of this file would add a second month sheet
+  // (two #calMonth) and wrap updateHUD and getClientId twice.
+  if (document.getElementById("calSheet")) return;
 
   const K = {
     on: false,         // the calendar "mode" is showing a past board

@@ -1,0 +1,299 @@
+/* ============================================================================
+   comfort.css — comfort settings (comfort.js). Load AFTER every other sheet.
+   ----------------------------------------------------------------------------
+   comfort.js puts these classes on <html> before the page draws:
+     .cf-light  light theme
+     .cf-cb     colorblind-safe right/wrong: blue and orange, plus ✓ and ✕
+     .cf-calm   less motion
+   Text contrast is at least 4.5:1 in both themes (numbers next to each pair).
+   ============================================================================ */
+
+/* Dark theme: the faintest text (#77727f) was 3.9:1 on the page. This grey is
+   5.2:1 on --bg-deep #121117 and 4.8:1 on --card #1b1a21. */
+:root { --ink-faint: #8a8592; }
+
+/* ── Gear button ───────────────────────────────────────────────────────── */
+.cf-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.cf-gear { display: inline-grid; place-items: center; color: var(--ink-soft); line-height: 0; }
+.cf-gear svg { image-rendering: pixelated; }
+.cf-btn:hover .cf-gear { color: var(--ink); }
+@media (pointer: coarse) { .cf-btn { justify-content: center; } }
+/* Narrow phones: the logo plus four 40px buttons in a row is wider than the
+   screen, so the buttons sit in a 2 x 2 block (like a handheld's face buttons). */
+@media (max-width: 479px) {
+  .topbar-actions:has(> .icon-btn:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, 40px);
+    gap: 6px;
+  }
+}
+
+/* ── Panel ─────────────────────────────────────────────────────────────── */
+dialog.cf-panel {
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  color: var(--ink);
+  background: var(--shell-panel);
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 8px 0 var(--edge);
+}
+dialog.cf-panel::backdrop { background: rgba(8, 8, 11, 0.72); }
+.cf-inner { display: grid; gap: 0.9rem; padding: 1rem; }
+.cf-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.cf-head h2 {
+  margin: 0;
+  font-family: var(--pixel-font, "Silkscreen", monospace);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.cf-close {
+  width: 44px; height: 44px; min-height: 0; padding: 0;
+  display: grid; place-items: center;
+  border: 2px solid var(--line-strong); border-radius: 6px;
+  background: var(--card); color: var(--ink);
+  box-shadow: none; font: inherit; cursor: pointer;
+}
+.cf-rows { display: grid; gap: 0.5rem; }
+.cf-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 2px solid var(--line); border-radius: 8px;
+  background: var(--card);
+}
+.cf-row[hidden] { display: none; }
+.cf-text { display: grid; gap: 0.15rem; min-width: 0; }
+.cf-name { font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.8rem; color: var(--ink); }
+.cf-desc { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; line-height: 1.35; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* Switch: a pixel slider. The ON/OFF word means colour is never the only sign. */
+.cf-switch {
+  position: relative; flex: none;
+  width: 58px; height: 30px; min-height: 0; padding: 0;
+  border: 2px solid var(--line-strong); border-radius: 4px;
+  background: var(--bg-2); box-shadow: none; cursor: pointer;
+  font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.58rem; color: var(--ink-soft);
+}
+.cf-switch::after { content: "OFF"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.cf-knob {
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  background: var(--ink-faint); border-radius: 2px;
+  transition: left 120ms steps(3, end), background 120ms ease;
+}
+.cf-switch[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); color: var(--ink); }
+.cf-switch[aria-checked="true"]::after { content: "ON"; right: auto; left: 7px; }
+.cf-switch[aria-checked="true"] .cf-knob { left: 31px; background: var(--accent); }
+@media (pointer: coarse) { .cf-switch { height: 44px; width: 64px; } .cf-knob { top: 10px; } .cf-switch[aria-checked="true"] .cf-knob { left: 37px; } }
+
+.cf-note { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; line-height: 1.4; color: var(--ink-soft); }
+.cf-done {
+  min-height: 44px;
+  border: 2px solid var(--line-strong); border-radius: 6px;
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 3px 0 var(--edge);
+  font-family: var(--pixel-font, "Silkscreen", monospace); font-size: 0.85rem; cursor: pointer;
+}
+
+/* Own hover, press and focus looks. styles.css's button:hover (solid accent
+   red) and button:active (press down) outrank a single class, and on phones
+   the hover sticks after a tap, so a switch just turned OFF stayed red.
+   "button.cf-…" plus the state outranks them; each state keeps the resting
+   colours, so an OFF switch looks like every other OFF switch. Hover effects
+   only where there is a real mouse: @media (hover: hover) below.
+   Chrome on phones also paints its own see-through blue "tap highlight" over
+   a tapped button (it isn't a background, so styles can't see it): a switch
+   just turned OFF showed blue. Turned off here; the ON/OFF word and the
+   knob already show the tap worked. */
+button:is(.cf-switch, .cf-close, .cf-done) { -webkit-tap-highlight-color: transparent; }
+button.cf-switch:is(:hover, :active, :focus, :focus-visible) {
+  background: var(--bg-2); border-color: var(--line-strong); color: var(--ink-soft);
+  box-shadow: none; transform: none;
+}
+button.cf-switch[aria-checked="true"]:is(:hover, :active, :focus, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); border-color: var(--accent); color: var(--ink);
+}
+button:is(.cf-close, .cf-done):is(:hover, :active, :focus, :focus-visible) {
+  background: var(--card); border-color: var(--line-strong); color: var(--ink);
+}
+button.cf-close:is(:hover, :active, :focus, :focus-visible) { box-shadow: none; transform: none; }
+button.cf-done:is(:hover, :focus, :focus-visible) { box-shadow: 0 3px 0 var(--edge); transform: none; }
+button.cf-done:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+button:is(.cf-switch, .cf-close, .cf-done):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  button.cf-switch:hover { border-color: var(--ink-soft); }
+  button.cf-switch[aria-checked="true"]:hover { border-color: var(--accent-hi); }
+  button:is(.cf-close, .cf-done):hover { background: var(--card-hover); border-color: var(--ink-faint); }
+}
+
+/* ── Light theme ───────────────────────────────────────────────────────── */
+/* Contrast on --bg-deep #f4efe4 / --card #fffaf0:
+     ink #1d1a22 15.6 / 17.1   ink-soft #4f4a57 7.6 / 8.4   ink-faint #625d6a 5.6 / 6.2
+     ok #1e7a4a 4.9 / 5.4      err #b3261e 5.9 / 6.5         warn #8a5a00 5.4 / 6.0 */
+html.cf-light {
+  color-scheme: light;
+  --bg-deep: #f4efe4;
+  --bg-1: #f4efe4;
+  --bg-2: #ebe4d6;
+  --ink: #1d1a22;
+  --ink-soft: #4f4a57;
+  --ink-faint: #625d6a;
+  --accent: #b3261e;
+  --accent-hi: #c9342b;
+  --accent-lo: #e8b4ae;
+  --line: #d6cdbc;
+  --line-strong: #b9ae9a;
+  --card: #fffaf0;
+  --card-hover: #fff3dc;
+  --glass: #fffaf0;
+  --shell-panel: #fbf6ec;
+  --shell-line: #d6cdbc;
+  --shell-line-soft: #e3dccd;
+  --ok: #1e7a4a;
+  --warn: #8a5a00;
+  --err: #b3261e;
+  --focus: #b07800;
+  --edge: #c9bfae;
+  --mode-cube: #2f64b0;
+}
+html.cf-light ::selection { background: rgba(176, 120, 0, 0.3); color: #1d1a22; }
+html.cf-light dialog.cf-panel::backdrop,
+html.cf-light dialog.howto::backdrop { background: rgba(40, 34, 28, 0.45) !important; }
+html.cf-light .cell-modal-overlay { background: rgba(40, 34, 28, 0.45) !important; }
+
+/* Text that was written as light-on-dark. */
+html.cf-light .hud-strip { background: var(--card); border-color: var(--line); box-shadow: none; }
+html.cf-light .hud-score,
+html.cf-light .modal-picked-name,
+html.cf-light .modal-input,
+html.cf-light .modal-suggestion-btn,
+html.cf-light .mode-tab.active .mt-name,
+html.cf-light .cell:hover .q-row,
+html.cf-light .cell:focus-within .q-row { color: var(--ink) !important; }
+html.cf-light .modal-input::placeholder { color: var(--ink-faint); }
+html.cf-light .modal-rule-tag { color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+html.cf-light .modal-rule-x { color: var(--ink-faint); }
+html.cf-light .modal-close-btn { color: var(--ink); background: var(--card); border-color: var(--line-strong); }
+html.cf-light .modal-input,
+html.cf-light .modal-suggestion-btn { background: var(--card); border-color: var(--line-strong); }
+html.cf-light .modal-suggestion-btn:hover { background: var(--card-hover); }
+html.cf-light .modal-status { color: var(--ink-soft); }
+html.cf-light .board-scroll-hint { color: var(--ink-soft); }
+/* The account button's person is drawn near-white; dark on the light button. */
+html.cf-light .acct-btn .acct-ghost { filter: brightness(0.35); }
+html.cf-light .cell.drafted:not(.ok):not(.hint-cell) .picked-name { color: var(--warn); }
+html.cf-light .cc-switch button[aria-checked="true"],
+html.cf-light .cg-groups button[aria-selected="true"] { color: var(--ink); }
+
+/* Phone layout (mobile.css) has its dark colours written in: the Rows /
+   Columns / Full grid tabs sat on near-black, and the small 9x9 map was black.
+   Tabs: ink-soft #4f4a57 on --card #fffaf0 8.4:1; the chosen tab ink #1d1a22
+   on its pale red 13.4:1. :where() keeps the map squares' own right, wrong
+   and current-line colours on top. */
+@media (max-width: 767px) {
+  html.cf-light .m-views { background: var(--card); border-color: var(--line-strong); }
+  html.cf-light .m-view-btn { color: var(--ink-soft); }
+  html.cf-light .m-view-btn[aria-pressed="true"] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  html.cf-light .m-bar button:focus-visible { outline-color: var(--focus); }
+  html.cf-light .m-mini { background: var(--bg-2); border-color: var(--line-strong); }
+  html.cf-light :where(.m-sq) { background: var(--card); }
+  html.cf-light .m-band { border-color: var(--accent); }
+  html.cf-light .m-track { background: rgba(29, 26, 34, 0.12); }
+  html.cf-light .m-count:not(.done) .m-fill { background: var(--accent); }
+  /* Colorblind: the map's right and wrong squares were green and red. */
+  html.cf-cb .m-sq[data-state="ok"] { background: color-mix(in srgb, var(--ok) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 60%, transparent); }
+  html.cf-cb .m-sq[data-state="err"] { background: color-mix(in srgb, var(--err) 30%, transparent); }
+}
+
+/* Pop-up sheets with their own dark artwork (Pokédex, Draft builder, Reverse,
+   stats, account, calendar, challenge link, how to play, cube windows), the
+   cube itself and its rule labels keep the dark
+   palette, so every colour inside them still has its tested contrast. */
+html.cf-light :is(.dex-overlay, .rev-modal, .cat-tip, .sp, .db-card, .acct, .acct-nudge,
+                  .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm, dialog.howto,
+                  .rk-face, .rc:not(.rc-hidden)) {
+  color-scheme: dark;
+  --bg-deep: #121117; --bg-1: #121117; --bg-2: #17161d;
+  --ink: #ece6dc; --ink-soft: #a7a1ae; --ink-faint: #8a8592;
+  --accent: #e5483b; --accent-hi: #f05a4d; --accent-lo: #9e2e25;
+  --line: #2a2832; --line-strong: #3a3745;
+  --card: #1b1a21; --card-hover: #211f28; --glass: #18171e;
+  --shell-panel: #18171e; --shell-line: #2c2a35; --shell-line-soft: #24222b;
+  --ok: #4cc38a; --warn: #e9a23b; --err: #ef5b4f;
+  --focus: #f5c542; --edge: #0b0a0e; --mode-cube: #5c8fd6;
+  color: var(--ink);
+}
+
+/* Draft builder: the words outside its dark cards sit on the light page. */
+html.cf-light .db-title { color: var(--ink); }
+html.cf-light .db-kicker,
+html.cf-light .db-summary.warn { color: var(--warn); }
+html.cf-light .db-summary { color: var(--ink-soft); }
+html.cf-light .db-error { color: var(--err); }
+html.cf-light .db-resume { color: var(--ink); border-color: var(--line-strong); }
+@media (max-width: 767px) { html.cf-light .db-deal { background: rgba(244, 239, 228, 0.94); } }
+
+/* ── Colorblind-safe right and wrong ───────────────────────────────────── */
+/* Dark: ok #5aa9ff 7.0:1, err #f39237 7.6:1 on --card #1b1a21.
+   Light: ok #1f5fb8 5.9:1, err #a64b00 5.7:1 on --card #fffaf0. */
+html.cf-cb { --ok: #5aa9ff; --err: #f39237; }
+html.cf-cb.cf-light { --ok: #1f5fb8; --err: #a64b00; }
+html.cf-cb.cf-light :is(.dex-overlay, .rev-modal, .cat-tip, .sp, .db-card, .acct, .acct-nudge,
+                        .cal-sheet, .ch-sheet, .revive, .shiny-banner, .toast-stack, dialog.cm, dialog.howto,
+                  .rk-face, .rc:not(.rc-hidden)) { --ok: #5aa9ff; --err: #f39237; }
+
+/* Older rules with the red and green written in. */
+html.cf-cb .cell.ok .result-mark { border-color: color-mix(in srgb, var(--ok) 50%, transparent); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+html.cf-cb .cell.err .result-mark { border-color: color-mix(in srgb, var(--err) 50%, transparent); background: color-mix(in srgb, var(--err) 14%, transparent); }
+html:is(.cf-cb, .cf-light) .cell.err:not(.ok) .picked-name { color: var(--err) !important; }
+html:is(.cf-cb, .cf-light) .modal-status.err { color: var(--err); }
+html:is(.cf-cb, .cf-light) .modal-status.ok { color: var(--ok); }
+html:is(.cf-cb, .cf-light) .hud-alert-dead { color: var(--err); border-color: color-mix(in srgb, var(--err) 45%, transparent); background: color-mix(in srgb, var(--err) 8%, transparent); }
+html:is(.cf-cb, .cf-light) .hud-alert-win { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+html.cf-cb .legend .dot.ok { background: var(--ok); }
+html.cf-cb .legend .dot.err { background: var(--err); }
+@media (max-width: 767px) {
+  html.cf-cb :is(.m-focus, .m-fit) .cell.err:has(.summary-sprite.hidden) .cell-summary::before { border-color: color-mix(in srgb, var(--err) 60%, transparent); }
+}
+/* The phone's full grid hides the ✓ and ✕: bring them back as a corner badge
+   (top right; shiny stars use the other corners). */
+html.cf-cb .m-fit .cell:is(.ok, .err) .result-mark {
+  display: inline-grid;
+  position: absolute; top: 2px; right: 2px; z-index: 3;
+  width: 0.9rem; height: 0.9rem; font-size: 0.6rem;
+}
+
+/* ── Less motion ───────────────────────────────────────────────────────── */
+/* Same as the device's reduced-motion setting in theme.css, plus the moving
+   Pokémon layer (motion.js) is hidden and the still sprite shown. */
+html.cf-calm *, html.cf-calm *::before, html.cf-calm *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html.cf-calm .px-anim { display: none !important; }
+html.cf-calm .px-hidden { visibility: visible !important; }
+html.cf-calm .px-hop, html.cf-calm .dx-hero-img.px-idle, html.cf-calm .st.err,
+html.cf-calm .dx-stage.px-enter .dx-hero-img, html.cf-calm .dx-stage.px-enter .dx-stage-ring { animation: none !important; }
+
+/* The panel's own motion (the knob slide) also stops on the device setting. */
+@media (prefers-reduced-motion: reduce) {
+  .cf-knob, .cf-done { transition: none !important; }
+  button.cf-done:active { transform: none; }
+}
+html.cf-calm .cf-knob { transition: none !important; }

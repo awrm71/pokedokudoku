@@ -84,6 +84,10 @@ export default async function ({ base, open, shot, check, sizes }) {
       await shot(page, `calendar-${size}`);
 
       // ── Change month and back ──
+      // One month sheet only (an earlier run failed with two #calMonth).
+      const months = await page.locator("#calMonth").count();
+      check(months === 1, `page has ${months} elements with id calMonth, expected 1`);
+      check(await page.locator("#calSheet").count() === 1, "more than one calendar sheet on the page");
       const month = await page.locator("#calMonth").textContent();
       const back = (await page.locator("#calPrev").isDisabled()) ? ["#calNext", "#calPrev"] : ["#calPrev", "#calNext"];
       await page.locator(back[0]).click();
