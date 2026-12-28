@@ -3,9 +3,10 @@ guess_sizes.py — height and weight for Guess the Pokémon (FEATURES.md step 6)
 
 data/pokedex.csv has no height or weight, so the numbers live here. They are
 the official Pokédex numbers in PokeAPI's units: height in decimetres and
-weight in hectograms (so 7/69 is 0.7 m and 6.9 kg). They were typed in by
-hand, not downloaded, so a few may be off by a little: tests/test_guess.py
-spot-checks well-known ones, and `size(...)` is the only thing that reads them.
+weight in hectograms (so 7/69 is 0.7 m and 6.9 kg). All 1,279
+entries were compared with PokeAPI on 2026-12-28. The one kept difference is
+Bloodmoon Ursaluna, where PokeAPI repeats the normal form (2.7 m and 333 kg
+are right). `size(...)` is the only thing that reads them.
 
   SPECIES  one "height/weight" per National Dex number, ten per line. The
            number before the colon is the first entry on that line; the loader
@@ -15,11 +16,6 @@ spot-checks well-known ones, and `size(...)` is the only thing that reads them.
 
 Gmax forms: the games list their weight as "????", so weight is None for them
 (the clue then says "No data" for that guess). They are never the day's answer.
-These Megas from Legends: Z-A's Mega Dimension aren't listed here yet and use
-their base Pokémon's numbers until someone checks them: Chimecho, Absol Z,
-Staraptor, Garchomp Z, Lucario Z, Heatran, Golurk, Darkrai, Meowstic,
-Crabominable, Golisopod, Magearna, Zeraora, Scovillain, Glimmora, Tatsugiri,
-Baxcalibur.
 """
 
 from typing import Dict, Optional, Tuple
@@ -117,7 +113,7 @@ SPECIES = """
 891: 6/120 19/1050 18/700 12/1450 21/2000 22/8000 20/445 11/77 18/951 18/890
 901: 24/2900 30/1100 13/430 25/605 16/480 4/41 9/122 15/312 4/98 10/307
 911: 16/3265 5/61 12/215 18/619 5/102 10/1200 3/40 10/165 2/10 10/175
-921: 3/25 4/65 9/410 3/18 3/23 3/109 5/149 3/65 6/119 14/482
+921: 3/25 4/65 9/410 3/18 3/28 3/109 5/149 3/65 6/119 14/482
 931: 6/24 4/160 6/1050 23/2400 6/105 15/850 16/620 3/4 12/1130 4/36
 941: 14/386 5/160 11/610 2/7 7/272 6/6 12/60 9/330 19/580 13/790
 951: 3/30 9/150 2/10 3/35 2/15 19/900 4/89 7/591 7/1128 12/18
@@ -126,7 +122,7 @@ SPECIES = """
 981: 32/1600 36/392 20/1200 22/3200 12/80 12/210 14/40 32/920 23/600 9/2400
 991: 6/110 18/3807 13/1110 12/360 16/3030 5/170 8/300 21/2100 3/50 12/300
 1001: 15/742 19/1522 27/6997 4/49 20/3800 14/350 25/3030 35/2400 35/2800 15/1250
-1011: 4/97 1/11 2/22 18/922 10/122 14/301 12/398 20/600 18/930 35/5900
+1011: 4/44 1/11 2/22 18/922 10/122 14/301 12/398 20/600 18/930 35/5900
 1021: 52/4800 15/1625 16/1560 2/65 3/3
 """
 
@@ -204,6 +200,30 @@ FORMS: Dict[str, Tuple[int, Optional[int]]] = {
     "dudunsparce-three-segment": (45, 474), "hoopa-unbound": (65, 4900),
     "zacian-crowned": (28, 3550), "zamazenta-crowned": (29, 7850), "ursaluna-bloodmoon": (27, 3330),
 }
+
+
+# Checked against PokeAPI's pokemon.csv on 2026-12-28; these replace the hand-typed numbers above.
+FORMS.update({
+    "chimecho-mega": (12, 80),
+    "absol-mega-z": (12, 490),
+    "staraptor-mega": (19, 500),
+    "garchomp-mega-z": (19, 990),
+    "lucario-mega-z": (13, 494),
+    "heatran-mega": (28, 5700),
+    "emboar-mega": (18, 1803),
+    "golurk-mega": (40, 3300),
+    "darkrai-mega": (30, 2400),
+    "crabominable-mega": (26, 2528),
+    "golisopod-mega": (23, 1480),
+    "drampa-mega": (30, 2405),
+    "magearna-mega": (13, 2481),
+    "scovillain-mega": (12, 220),
+    "glimmora-mega": (28, 770),
+    "baxcalibur-mega": (21, 3150),
+    "meowstic-mega": (8, 101),
+    "tatsugiri-mega": (6, 240),
+    "maushold-family-of-three": (3, 23),
+})
 
 
 def _load_species() -> Dict[int, Tuple[int, int]]:

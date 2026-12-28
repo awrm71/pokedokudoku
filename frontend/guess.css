@@ -13,7 +13,8 @@ html.cf-light { --mode-guess: #7442a8; }
 /* Five tabs: one row, subtitles only where they fit. */
 nav.mode-tabs:has(> .mode-tab:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 nav.mode-tabs .mode-tab[data-mode="guess"] { --tab: var(--mode-guess); text-decoration: none; }
-.mode-tab[data-mode="guess"] .mt-icon { background-image: var(--px-guess) !important; }
+.howto-mode[data-m="guess"] { --tab: var(--mode-guess); }
+.mode-tab[data-mode="guess"] .mt-icon, .howto-mode[data-m="guess"] .mt-icon { background-image: var(--px-guess) !important; }
 @media (max-width: 1279px) { nav.mode-tabs:has(> .mode-tab:nth-child(5)) .mt-sub { display: none; } }
 @media (max-width: 767px) {
   nav.mode-tabs:has(> .mode-tab:nth-child(5)) { gap: 0.25rem; }
